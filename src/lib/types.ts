@@ -75,7 +75,7 @@ export interface Product {
   spinFrames: string[];
   interiorImages: ProductImage[];
   variants: Variant[];
-  /** Hồ sơ ngoại hình 3D lưu trong MySQL (máy thêm từ nhóm Telegram). Máy cũ: src/content/machine-looks.json */
+  /** Hồ sơ ngoại hình 3D (cột products.look trong MySQL) */
   look?: Look | null;
   /** Ảnh tĩnh của mô hình 3D trong MEDIA_DIR (/media/…). Máy cũ: public/3d/<slug>.webp */
   stillImage?: string | null;

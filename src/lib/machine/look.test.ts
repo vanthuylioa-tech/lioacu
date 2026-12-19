@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import catalog from "@/content/catalog.json";
-import looks from "@/content/machine-looks.json";
 import { machineOf, parseSize } from "./look";
 import { sizeText } from "./types";
 
@@ -22,8 +20,11 @@ describe("parseSize", () => {
 });
 
 describe("machineOf", () => {
-  it("mọi sản phẩm trong catalog đều có hồ sơ ngoại hình", () => {
-    expect(catalog.filter((p) => !(p.slug in looks)).map((p) => p.slug)).toEqual([]);
+  it("dùng hồ sơ ngoại hình lưu trong MySQL", () => {
+    const look = { shape: "half" as const, body: "maroon", brand: "standa", model: "ST-20000" };
+    const m = machineOf({ slug: "x", shortName: "", model: "", phase: 1, kva: 20, dimensions: "700 x 480 x 660 mm", look });
+    expect(m.look).toBe(look);
+    expect(sizeText(m)).toBe("Cao 660 mm · Rộng 480 mm · Sâu 700 mm");
   });
   it("sản phẩm mới chưa có hồ sơ: vẫn dựng được nhưng không ghi số đo đoán", () => {
     const m = machineOf({ slug: "moi", shortName: "LIOA SH 10kVA", model: "", phase: 1, kva: 10, dimensions: null });

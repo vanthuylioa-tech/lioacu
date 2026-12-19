@@ -26,7 +26,7 @@ npm run dev        # http://localhost:4310
 | Số điện thoại, cửa hàng, MST, bảo hành, tài khoản ngân hàng, hạn flash sale, đánh giá Google | `src/content/site.ts` |
 | Sản phẩm, giá, tồn kho, ảnh, video, 3D, banner | Trang quản trị `/quan-tri` (cần MySQL) |
 | Dữ liệu sản phẩm ban đầu (nạp vào MySQL lần đầu) | `src/content/catalog.json`, sinh bởi `npm run import:wp` |
-| Ngoại hình mô hình 3D từng máy (màu vỏ, đồng hồ, át, tay cầm…) | `src/content/machine-looks.json`, giải thích từng trường ở `src/lib/machine/types.ts` |
+| Ngoại hình mô hình 3D từng máy (màu vỏ, đồng hồ, át, tay cầm…) | cột `products.look` trong MySQL (đọc, ghi qua `GET`/`PATCH /api/content/products/<slug>`), giải thích từng trường ở `src/lib/machine/types.ts`. Web chạy không có MySQL thì mô hình 3D là máy chung chung |
 | Video giới thiệu dựng sẵn | `public/videos`, tra theo slug. Đăng video thật trong trang quản trị thì video thật được ưu tiên. Đổi tên, thông số hoặc slug trong trang quản trị thì video không tự đổi theo |
 | Bài giới thiệu sản phẩm viết lại (thay bài từ WordPress) | `src/content/product-intros.json`; đã có MySQL thì sửa ở `/quan-tri` |
 | Danh mục và đoạn tư vấn cuối trang | `src/content/categories.ts` |
@@ -88,7 +88,7 @@ Cài đặt: đặt `TELEGRAM_BOT_TOKEN` và `CONTENT_API_KEY`, deploy, vào `/q
 
 Gom tin thành máy: album (gửi nhiều ảnh một lần) là một máy; reply vào tin cũ là bổ sung cho máy đó; trong 10 phút, ảnh không chú thích hoặc chữ gửi tách khỏi ảnh được gộp vào máy vừa đăng. Bot thả 👍 vào tin mở máy mới. Ảnh, video quá 20 MB bot không tải được (giới hạn của Telegram), bot trả lời ngay trong nhóm.
 
-Viết bài: trong Claude Code gõ `/viet-bai-telegram` (`.claude/skills/viet-bai-telegram`). Claude đọc `GET /api/content/telegram`, xem ảnh, viết bài rồi `POST /api/content/products`; sản phẩm thêm vào ở dạng ẩn, mã SKU `TG<số tin>`. Claude cũng ghi hồ sơ ngoại hình 3D theo ảnh gốc vào `machine-looks.json` và dựng video giới thiệu bằng `npm run media -- --api <slug>`; hai thứ này nằm trong code nên cần deploy. Video thợ quay hiện trước video giới thiệu. Duyệt và bật hiện ở `/quan-tri/san-pham`. Cần `CONTENT_API_KEY` và `CONTENT_API_URL` trong `.env.local` trên máy chạy Claude.
+Viết bài: trong Claude Code gõ `/viet-bai-telegram` (`.claude/skills/viet-bai-telegram`). Claude đọc `GET /api/content/telegram`, xem ảnh, viết bài rồi `POST /api/content/products`; sản phẩm thêm vào ở dạng ẩn, mã SKU `TG<số tin>`. Claude cũng ghi hồ sơ ngoại hình 3D theo ảnh gốc (`PATCH /api/content/products/<slug>`) rồi dựng ảnh 3D và video giới thiệu bằng `npm run media -- --api <slug>`: file tải lên thư mục ảnh của web, đường dẫn lưu MySQL, không vào git, không cần deploy. Video thợ quay hiện trước video giới thiệu. Duyệt và bật hiện ở `/quan-tri/san-pham`. Cần `CONTENT_API_KEY` và `CONTENT_API_URL` trong `.env.local` trên máy chạy Claude.
 
 ## Đưa lên Hostinger (Node.js)
 

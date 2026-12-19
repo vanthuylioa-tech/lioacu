@@ -1,4 +1,4 @@
-/** Ngoại hình một máy, xem src/content/machine-looks.json */
+/** Ngoại hình một máy (cột products.look trong MySQL) */
 export interface Look {
   /** half: tấm mặt ở nửa trên; wide: máy nằm; tower: tủ đứng; triple: ba tủ; fans: mặt sau có quạt */
   shape: "half" | "wide" | "tower" | "triple" | "fans";

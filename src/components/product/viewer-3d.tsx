@@ -8,7 +8,7 @@ import type { Product } from "@/lib/types";
 import { Machine3D } from "./machine-3d";
 
 /**
- * Có file GLB thì dùng file đó, không thì dựng mô hình từ hồ sơ ngoại hình của máy (src/content/machine-looks.json).
+ * Có file GLB thì dùng file đó, không thì dựng mô hình từ hồ sơ ngoại hình của máy (product.look, lưu trong MySQL).
  * Khi có ảnh 360° hoặc ảnh bên trong máy thì hiện thêm tab.
  */
 export function Viewer3D({ product, machine, still }: { product: Product; machine: Machine; still: string | null }) {

@@ -166,7 +166,7 @@ export const newProductSchema = z.object({
 const name = z.string().trim().min(1).max(40);
 const triple = z.array(z.number().positive().max(5000)).length(3);
 
-/** Hồ sơ ngoại hình 3D, cùng dạng một dòng trong src/content/machine-looks.json */
+/** Hồ sơ ngoại hình 3D (cột products.look), các trường giải thích ở src/lib/machine/types.ts */
 export const lookSchema = z
   .object({
     shape: z.enum(["half", "wide", "tower", "triple", "fans"]),

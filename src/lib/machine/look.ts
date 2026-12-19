@@ -1,13 +1,5 @@
-import looks from "@/content/machine-looks.json";
 import type { Product } from "@/lib/types";
 import type { Look, Machine, Size } from "./types";
-
-/**
- * Ngoại hình từng máy, ghi lại theo ảnh thật của sản phẩm: màu vỏ, mặt máy, đồng hồ, át, tay cầm, bánh xe.
- * Máy thêm từ nhóm Telegram giữ hồ sơ trong MySQL (product.look), ưu tiên hơn file này.
- * Sản phẩm chưa có hồ sơ thì dùng `guessLook` theo số pha và công suất.
- */
-const table: Record<string, Look | undefined> = looks as Record<string, Look>;
 
 /**
  * Số đo trên web cũ ghi đủ kiểu: "652 x 312 x 510 mm", "45 × 60 × 80 cm", "560x650x830mm (RxDxC)".
@@ -53,7 +45,9 @@ function guessSize(p: ProductInfo): number[] {
 }
 
 export function machineOf(p: ProductInfo): Machine {
-  const look = p.look ?? table[p.slug] ?? guessLook(p);
+  // Hồ sơ ngoại hình lưu trong MySQL (cột products.look), ghi theo ảnh thật: màu vỏ, đồng hồ, át, tay cầm…
+  // Chưa có hồ sơ thì đoán theo số pha và công suất.
+  const look = p.look ?? guessLook(p);
   const listed = look.skip ? null : parseSize(p.dimensions, look);
   if (listed) return { look, size: listed, known: { w: true, d: true, h: true } };
   const [w, d, h] = look.size ?? look.ratio ?? guessSize(p);

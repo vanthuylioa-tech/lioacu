@@ -80,14 +80,14 @@ Trả về `slug`: dùng cho bước 5 và 6.
 ## 5. Vẽ mô hình 3D theo ảnh gốc
 
 Mô hình 3D trên trang sản phẩm vẽ theo "hồ sơ ngoại hình" (`look`) của máy, **lưu trong MySQL** qua API.
-Không ghi vào `src/content/machine-looks.json` (file đó chỉ cho 104 máy cũ, chỉ dùng để xem mẫu).
 Chưa có hồ sơ thì web vẽ máy chung chung theo số pha và công suất: không được để vậy.
 
 1. Mở lại ảnh gốc của tin (đã tải ở bước 2), ảnh chụp thẳng mặt máy là chính. Nhìn: dáng máy, màu vỏ,
    màu khung và tấm mặt, logo, chữ model, màu chữ, kiểu và số đồng hồ, kiểu át, tay cầm hai bên,
    đèn, khe gió, bánh xe, ổ cắm.
-2. Tìm 2–3 máy cũ cùng hãng, cùng dòng trong `machine-looks.json` làm mẫu, rồi viết hồ sơ cho máy mới.
-   Ý nghĩa từng trường ở `src/lib/machine/types.ts`. Chỉ dùng giá trị đã có trong file
+2. Tìm 2–3 máy cũ cùng hãng, cùng dòng làm mẫu: lấy slug trong `src/content/catalog.json`, đọc hồ sơ của nó
+   (`curl -s "$CONTENT_API_URL/api/content/products/<slug>" -H "Authorization: Bearer $CONTENT_API_KEY"`, trường
+   `look`), rồi viết hồ sơ cho máy mới. Ý nghĩa từng trường ở `src/lib/machine/types.ts`. Chỉ dùng giá trị đã có ở máy cũ
    (vd. `shape` half|wide|tower|triple|fans; `meters` std2x1, sq2x1, led1x1…; `breaker` one, two, three, dual2…),
    đừng đặt tên mới vì bộ vẽ không biết.
    Kích thước: bài có `dimensions` thì web tự dùng. Không có thì ghi `ratio` [rộng, sâu, cao] ước theo ảnh
@@ -127,7 +127,7 @@ Lệnh báo "Không có sản phẩm này": bước 4 chưa thêm được, quay
 ## 7. Không commit gì
 
 Bài viết, hồ sơ 3D, ảnh 3D và video của máy từ Telegram đều nằm trên web (MySQL và thư mục ảnh của Hostinger).
-Không sửa `machine-looks.json`, `product-media.json`, `public/3d`, `public/videos`; không commit, không đẩy git.
+Không sửa `product-media.json`, `public/3d`, `public/videos`; không commit, không đẩy git.
 `git status` sau khi làm xong phải sạch như trước.
 
 ## 8. Báo lại

@@ -7,7 +7,7 @@
  *                               Không ghi gì vào git. Cần CONTENT_API_URL và CONTENT_API_KEY trong .env.local
  * npm run media -- --api --preview <slug>  chỉ dựng ảnh 3D vào thư mục tạm để so với ảnh gốc, không tải lên
  *
- * Cần Chrome (đặt CHROME_PATH nếu cài chỗ khác).
+ * Cần Chrome (đặt CHROME_PATH nếu cài chỗ khác). Hồ sơ 3D (look) luôn đọc từ MySQL qua API.
  * Máy trong catalog.json: public/3d, public/videos, src/content/product-media.json.
  */
 import fs from "node:fs";
@@ -64,7 +64,8 @@ if (fromApi) {
 } else {
   const unknown = only.filter((slug) => !catalog.some((p) => p.slug === slug));
   if (unknown.length) throw new Error(`Không có sản phẩm: ${unknown.join(", ")} (máy từ Telegram thì thêm --api)`);
-  todo = catalog.filter((p) => (only.length ? only.includes(p.slug) : force || !manifest[p.slug]));
+  const slugs = catalog.filter((p) => (only.length ? only.includes(p.slug) : force || !manifest[p.slug])).map((p) => p.slug);
+  todo = slugs.length ? await apiProducts(slugs) : [];
 }
 
 // Máy từ Telegram: dựng vào thư mục tạm rồi tải lên web; máy trong catalog: vào public/
