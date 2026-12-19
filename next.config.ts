@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // src/middleware.ts xử lý dấu "/" cuối cùng lúc với chuyển hướng URL cũ
   skipTrailingSlashRedirect: true,
+  // mysql.ts đọc file này lúc chạy; khai báo để bản build standalone (Hostinger) chép theo
+  outputFileTracingIncludes: { "/**": ["./db/schema.sql"] },
   images: {
     formats: ["image/avif", "image/webp"],
     // Thêm tên miền kho ảnh (S3, Cloudinary…) vào đây nếu ảnh không nằm trong /public
