@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { categories } from "@/content/categories";
-import { catalogProducts } from "@/content/catalog";
+import { catalogProducts, importedProducts } from "@/content/catalog";
+import intros from "@/content/product-intros.json";
 import { oldCategories, oldProducts } from "@/content/redirects";
 import { seedProducts } from "@/test/sample-products";
 import { recommendCapacity } from "./capacity";
@@ -150,5 +151,19 @@ describe("Merchant feed", () => {
     expect(xml).toContain("<g:condition>used</g:condition>");
     expect(xml).toContain("<g:price>3800000 VND</g:price><g:sale_price>3500000 VND</g:sale_price>");
     expect(xml).toContain("A &amp; B");
+  });
+});
+
+describe("bài giới thiệu viết lại", () => {
+  it("mỗi bài khớp một sản phẩm và đã thay bài cũ", () => {
+    const slugs = importedProducts.map((p) => p.slug);
+    for (const slug of Object.keys(intros)) expect(slugs).toContain(slug);
+    for (const [i, p] of catalogProducts.entries()) {
+      if (p.slug in intros) expect(p.body).not.toEqual(importedProducts[i].body);
+      expect(p.body.length).toBeGreaterThan(0);
+    }
+  });
+  it("không ghi cứng giá, số điện thoại, thời hạn bảo hành", () => {
+    expect(JSON.stringify(intros)).not.toMatch(/₫|VNĐ|hotline|09\d{2}[. ]?\d{3}|bảo hành \d|\d+ tháng/i);
   });
 });
