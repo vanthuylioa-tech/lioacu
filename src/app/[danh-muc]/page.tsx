@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatalogView } from "@/components/catalog/catalog-view";
+import { CategoryHero } from "@/components/catalog/category-hero";
+import { PageBody } from "@/components/layout/page-hero";
 import { ShopShell } from "@/components/layout/shop-shell";
-import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
+import { Icon } from "@/components/ui/icons";
+import { SectionTitle } from "@/components/ui/section-title";
 import { categories, getCategory } from "@/content/categories";
 import { getCategoryListing } from "@/server/catalog";
 
@@ -35,30 +39,22 @@ export default async function CategoryPage({ params }: Props) {
 
   return (
     <ShopShell mobileHeader={{ kind: "title", title: category.navName, backHref: "/" }}>
-      <main className="container-page flex flex-col gap-4 py-4 md:py-6 lg:gap-6 lg:pb-16">
-        <Breadcrumb items={[{ name: category.name, href: `/${category.slug}` }]} />
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl leading-8 font-extrabold md:text-[30px] md:leading-[38px] lg:text-4xl lg:leading-[44px]">
-            {category.name}
-          </h1>
-          <p className="max-w-[720px] text-sm leading-[22px] text-body md:text-base md:leading-[26px]">
-            {category.description}
-          </p>
-        </div>
-
+      <main>
+        <CategoryHero category={category} items={items} />
+        <PageBody>
         {items.length > 0 ? (
           <CatalogView items={items} />
         ) : (
-          <div className="flex flex-col items-start gap-4 rounded-[18px] border border-line bg-white p-6 lg:p-8">
+          <div className="flex flex-col items-start gap-4 rounded-[24px] border border-line bg-white p-6 shadow-card lg:p-8">
             <b className="text-xl">Danh mục đang cập nhật trên web</b>
             <p className="max-w-[560px] text-[15px] leading-6 text-body">
               Kho có thể vẫn có máy bạn cần. Nhắn Zalo hoặc gọi để hỏi hàng và nhận báo giá.
             </p>
             <div className="flex flex-wrap gap-2.5">
-              <CallLink placement="category_empty" className="btn h-12 bg-action text-white">
+              <CallLink placement="category_empty" className="btn h-12 btn-primary">
                 Gọi hỏi hàng
               </CallLink>
-              <ZaloLink placement="category_empty" className="btn h-12 bg-zalo text-white">
+              <ZaloLink placement="category_empty" className="btn h-12 btn-zalo">
                 Nhắn Zalo
               </ZaloLink>
             </div>
@@ -66,15 +62,25 @@ export default async function CategoryPage({ params }: Props) {
         )}
 
         {category.guide && (
-          <section className="flex flex-col gap-3 rounded-[18px] border border-line bg-white p-5 lg:p-8">
-            <h2 className="text-xl font-bold lg:text-2xl">{category.guide.title}</h2>
-            {category.guide.body.map((text) => (
-              <p key={text} className="max-w-[860px] text-[15px] leading-[26px] text-body">
-                {text}
-              </p>
-            ))}
+          <section className="grid gap-5 rounded-[24px] border border-line bg-white p-5 lg:grid-cols-[1fr_300px] lg:gap-10 lg:p-8">
+            <div className="flex flex-col gap-3">
+              <SectionTitle eyebrow="Tư vấn chọn máy">{category.guide.title}</SectionTitle>
+              {category.guide.body.map((text) => (
+                <p key={text} className="text-[15px] leading-[26px] text-body">
+                  {text}
+                </p>
+              ))}
+            </div>
+            <div className="flex flex-col items-start justify-center gap-3 rounded-2xl bg-volt-50 p-5 text-volt-800">
+              <Icon name="pulse" size={30} />
+              <b className="text-lg text-ink">Chưa biết cần bao nhiêu kVA?</b>
+              <Link href={category.slug.includes("3-pha") ? "/bao-gia" : "/chon-cong-suat"} className="btn btn-volt h-12 w-full">
+                {category.slug.includes("3-pha") ? "Nhờ khảo sát tải" : "Tính công suất"}
+              </Link>
+            </div>
           </section>
         )}
+        </PageBody>
       </main>
     </ShopShell>
   );

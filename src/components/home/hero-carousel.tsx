@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Icon } from "@/components/ui/icons";
 
 const INTERVAL = 5000;
 
@@ -75,6 +76,7 @@ export function HeroCarousel({ children, label = "Khuyến mãi nổi bật" }: 
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} / ${count}`}
+              data-active={i === index}
               aria-hidden={i !== index}
               inert={i !== index}
               className="w-full shrink-0"
@@ -89,17 +91,17 @@ export function HeroCarousel({ children, label = "Khuyến mãi nổi bật" }: 
         type="button"
         aria-label="Banner trước"
         onClick={() => go(index - 1)}
-        className="absolute top-1/2 left-3 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-2xl text-navy shadow-card hover:bg-white lg:flex"
+        className="absolute top-1/2 left-3 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-action shadow-card transition hover:scale-110 hover:bg-white lg:flex"
       >
-        ‹
+        <Icon name="back" size={22} />
       </button>
       <button
         type="button"
         aria-label="Banner sau"
         onClick={() => go(index + 1)}
-        className="absolute top-1/2 right-3 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-2xl text-navy shadow-card hover:bg-white lg:flex"
+        className="absolute top-1/2 right-3 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-action shadow-card transition hover:scale-110 hover:bg-white lg:flex"
       >
-        ›
+        <Icon name="back" size={22} className="rotate-180" />
       </button>
 
       <div className="mt-3 flex justify-center gap-1">
@@ -113,8 +115,16 @@ export function HeroCarousel({ children, label = "Khuyến mãi nổi bật" }: 
             className="group flex h-6 items-center px-1"
           >
             <span
-              className={`block h-1.5 rounded-full transition-all ${i === index ? "w-7 bg-volt" : "w-2.5 bg-white/40 group-hover:bg-white/70"}`}
-            />
+              className={`block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${i === index ? "w-9 bg-white/35" : "w-2.5 bg-white/40 group-hover:bg-white/70"}`}
+            >
+              {i === index && (
+                <span
+                  key={String(paused)}
+                  className={`block h-full rounded-full bg-volt ${paused ? "" : "dot-fill"}`}
+                  style={{ animationDuration: `${INTERVAL}ms` }}
+                />
+              )}
+            </span>
           </button>
         ))}
       </div>

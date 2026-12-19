@@ -19,7 +19,7 @@ export function LoginForm() {
         />
       </label>
       {state && !state.ok && <p className="text-sm text-action">{state.message}</p>}
-      <button disabled={pending} className="h-11 rounded-lg bg-navy font-bold text-white disabled:opacity-60">
+      <button disabled={pending} className="h-11 rounded-lg bg-coal font-bold text-white disabled:opacity-60">
         {pending ? "Đang vào…" : "Đăng nhập"}
       </button>
     </form>

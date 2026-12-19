@@ -67,7 +67,15 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
       </Suspense>
 
       {facets.kva.length > 1 && (
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:-mx-8 md:px-8 lg:mx-0 lg:flex-wrap lg:px-0">
+        <section
+          aria-label="Chọn công suất"
+          className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-4 shadow-card lg:flex-row lg:items-center lg:gap-6 lg:p-5"
+        >
+          <b className="flex shrink-0 items-center gap-2 text-[15px] lg:text-lg">
+            <Icon name="bolt" filled className="shrink-0 text-action" />
+            Công suất
+          </b>
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0">
           <button type="button" className="chip" aria-pressed={!filters.kva} onClick={() => update({ kva: null })}>
             Tất cả
           </button>
@@ -80,36 +88,41 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
               onClick={() => update({ kva: filters.kva === kva ? null : kva })}
             >
               {formatKva(kva)}
+              <span className="ml-1.5 text-xs font-medium opacity-70">{items.filter((i) => i.kva === kva).length}</span>
             </button>
           ))}
-        </div>
+          </div>
+        </section>
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[264px_1fr]">
-        <aside aria-label="Bộ lọc" className="hidden rounded-[18px] border border-line bg-white p-5 lg:block">
-          <div className="mb-4 flex items-center justify-between">
-            <b className="text-lg">Bộ lọc</b>
+        <aside aria-label="Bộ lọc" className="hidden overflow-hidden rounded-[20px] border border-line bg-white lg:block">
+          <div className="flex h-14 items-center justify-between border-b border-action-100 bg-action-50 px-5">
+            <b className="flex items-center gap-2 text-[17px]">
+              <Icon name="filter" className="shrink-0 text-action" />
+              Bộ lọc
+            </b>
             {activeCount > 0 && (
               <button type="button" onClick={reset} className="text-sm font-semibold text-link underline">
                 Xoá lọc
               </button>
             )}
           </div>
-          {panel}
+          <div className="p-5">{panel}</div>
         </aside>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 md:rounded-[16px] md:border md:border-line md:bg-white md:p-2 md:pl-4">
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="btn h-11 border-[1.5px] border-navy bg-white px-4! text-sm lg:hidden"
+              className="btn h-11 btn-outline px-4! text-sm lg:hidden"
             >
               <Icon name="filter" size={18} />
               Lọc{activeCount > 0 && ` (${activeCount})`}
             </button>
             <span role="status" className="text-sm text-body max-md:hidden">
-              <b className="text-ink">{visible.length}</b> máy phù hợp
+              <b className="text-lg font-extrabold text-action">{visible.length}</b> máy phù hợp
             </span>
             <label className="ml-auto flex min-w-0 items-center gap-2 text-sm text-body">
               <span className="whitespace-nowrap max-md:sr-only">Sắp xếp</span>
@@ -150,12 +163,12 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
             <div className="flex flex-col items-start gap-3 rounded-[18px] border border-line bg-white p-6">
               <b className="text-lg">Không có máy khớp bộ lọc</b>
               <p className="text-[15px] text-body">Bỏ bớt điều kiện, hoặc nhắn Zalo để chúng tôi tìm máy giúp.</p>
-              <button type="button" onClick={reset} className="btn h-11 border-[1.5px] border-navy text-sm">
+              <button type="button" onClick={reset} className="btn h-11 btn-outline text-sm">
                 Xoá bộ lọc
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
+            <div data-reveal="items" className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4">
               {visible.slice(0, page * PAGE_SIZE).map((item, i) => (
                 <ProductCard
                   key={item.sku}
@@ -171,7 +184,7 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
             <button
               type="button"
               onClick={() => setPage(page + 1)}
-              className="btn h-12 border-[1.5px] border-navy bg-white lg:hidden"
+              className="btn h-12 btn-outline lg:hidden"
             >
               Xem thêm {Math.min(PAGE_SIZE, visible.length - page * PAGE_SIZE)} máy
             </button>
@@ -186,7 +199,7 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
                   aria-current={n === page ? "page" : undefined}
                   onClick={() => setPage(n)}
                   className={`size-11 rounded-[10px] border-[1.5px] font-bold ${
-                    n === page ? "border-navy bg-navy text-white" : "border-line-strong bg-white"
+                    n === page ? "border-action bg-action text-white" : "border-line-strong bg-white"
                   }`}
                 >
                   {n}
@@ -195,14 +208,14 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
             </nav>
           )}
 
-          <div className="flex flex-col gap-3 rounded-[18px] bg-navy p-5 text-white md:flex-row md:items-center md:justify-between lg:p-6">
+          <div className="flex flex-col gap-3 rounded-[18px] panel-brand p-5 text-white md:flex-row md:items-center md:justify-between lg:p-6">
             <div className="flex flex-col gap-1">
               <b className="text-lg">Chưa thấy máy ưng ý?</b>
-              <span className="text-sm text-navy-100">
+              <span className="text-sm text-white/85">
                 Nhắn công suất và ngân sách, chúng tôi báo khi có máy phù hợp.
               </span>
             </div>
-            <ZaloLink placement="category_banner" className="btn h-12 shrink-0 bg-zalo text-white">
+            <ZaloLink placement="category_banner" className="btn h-12 shrink-0 btn-zalo">
               Nhắn Zalo tìm máy
             </ZaloLink>
           </div>
@@ -218,7 +231,7 @@ export function CatalogView({ items }: { items: ListingItem[] }) {
             <button type="button" onClick={reset} className="btn h-12 border-[1.5px] border-line-strong px-2!">
               Xoá lọc
             </button>
-            <button type="button" onClick={() => setSheetOpen(false)} className="btn h-12 bg-navy text-white">
+            <button type="button" onClick={() => setSheetOpen(false)} className="btn h-12 btn-primary">
               Xem {visible.length} máy
             </button>
           </div>

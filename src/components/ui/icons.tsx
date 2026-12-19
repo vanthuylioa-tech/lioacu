@@ -42,38 +42,62 @@ const paths = {
   play: <path d="M8 5v14l11-7z" />,
   onePhase: (
     <>
-      <rect x="5" y="3" width="14" height="18" rx="2" />
-      <circle cx="12" cy="10" r="3" />
-      <path d="M9 17h6" />
+      <rect x="4" y="3" width="16" height="17" rx="2.5" />
+      <path d="M8 11a4 4 0 0 1 8 0zM12 11l1.5-2M8 15.5h4M16 15.5h.01M7 20v1.5M17 20v1.5" />
     </>
   ),
   threePhase: (
     <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <circle cx="8" cy="10" r="2" />
-      <circle cx="12" cy="10" r="2" />
-      <circle cx="16" cy="10" r="2" />
-      <path d="M7 16h10" />
+      <rect x="2" y="3" width="20" height="17" rx="2.5" />
+      <path d="M8.7 3v17M15.3 3v17M5.3 7.5v3M12 7.5v3M18.7 7.5v3M5.3 15.5h.01M12 15.5h.01M18.7 15.5h.01" />
     </>
   ),
-  oil: <path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z" />,
+  oil: <path d="M12 2.5s6.5 7 6.5 12a6.5 6.5 0 0 1-13 0c0-5 6.5-12 6.5-12zM9 15a3 3 0 0 0 3 3" />,
   transformer: (
     <>
-      <circle cx="8" cy="12" r="5" />
-      <circle cx="16" cy="12" r="5" />
+      <path d="M3 4h4a2.7 2.7 0 0 1 0 5.3 2.7 2.7 0 0 1 0 5.4A2.7 2.7 0 0 1 7 20H3" />
+      <path d="M21 4h-4a2.7 2.7 0 0 0 0 5.3 2.7 2.7 0 0 0 0 5.4A2.7 2.7 0 0 0 17 20h4M12 4v16" />
     </>
   ),
   socket: (
     <>
-      <rect x="2" y="8" width="20" height="8" rx="2" />
-      <path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01" />
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <circle cx="12" cy="12" r="5.5" />
+      <path d="M10 11v2M14 11v2" />
     </>
   ),
-  cable: <path d="M4 18c4 0 4-12 8-12s4 12 8 12" />,
+  cable: <path d="M9 2v4M15 2v4M7 6h10v4a5 5 0 0 1-10 0zM12 15v2a3 3 0 0 0 3 3h5" />,
   tag: (
     <>
       <path d="M20 12 12 20 4 12V4h8z" />
       <circle cx="8.5" cy="8.5" r="1.5" />
+    </>
+  ),
+  truck: (
+    <>
+      <path d="M2 5h12v12H2zM14 9h4l4 4v4h-8z" />
+      <circle cx="7" cy="18" r="2" fill="currentColor" />
+      <circle cx="17.5" cy="18" r="2" fill="currentColor" />
+    </>
+  ),
+  wrench: <path d="M21 6.5a5 5 0 0 1-6.5 5.5L7 19.5A2.1 2.1 0 0 1 4 16.5L11.5 9A5 5 0 0 1 17 2.5L14 5.5 18 9.5z" />,
+  shield: <path d="M12 2.5 4 5.5v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10v-6zM8.5 12l2.5 2.5 4.5-5" />,
+  pin: (
+    <>
+      <path d="M12 21.5s7-6 7-11.5a7 7 0 0 0-14 0c0 5.5 7 11.5 7 11.5z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
+  award: (
+    <>
+      <circle cx="12" cy="9" r="6" />
+      <path d="m8.5 14-1.5 7.5 5-2.5 5 2.5-1.5-7.5" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
     </>
   ),
   pulse: <path d="M3 12h4l3-8 4 16 3-8h4" />,
@@ -96,6 +120,7 @@ export function Icon({
       fill={filled ? "currentColor" : "none"}
       stroke={filled ? "none" : "currentColor"}
       strokeWidth={strokeWidth}
+      strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className="shrink-0"

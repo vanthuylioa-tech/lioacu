@@ -4,6 +4,7 @@ import { LeadForm } from "@/components/forms/lead-form";
 import { Finder } from "@/components/home/finder";
 import { ClearanceArt, StabilizerArt, TradeInArt } from "@/components/home/hero-art";
 import { BannerSlide, Slide } from "@/components/home/hero-slides";
+import { FactoryArt, HouseArt, ShopArt } from "@/components/home/need-art";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FlashSale } from "@/components/home/flash-sale";
 import { ShopShell } from "@/components/layout/shop-shell";
@@ -11,9 +12,11 @@ import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { FaqList } from "@/components/ui/faq-list";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { JsonLd } from "@/components/ui/json-ld";
+import { SectionTitle } from "@/components/ui/section-title";
 import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
 import { site } from "@/content/site";
+import { formatShortVnd } from "@/lib/format";
 import { localBusinessSchema } from "@/lib/structured-data";
 import type { ListingItem } from "@/lib/types";
 import { getListing } from "@/server/catalog";
@@ -22,94 +25,46 @@ import { db } from "@/server/repositories";
 export const revalidate = 600;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const shortcuts: {
-  label: string;
-  href: string;
-  icon: IconName;
-  tile: string;
-}[] = [
-  {
-    label: "Ổn áp 1 pha",
-    href: "/on-ap-lioa-1-pha",
-    icon: "onePhase",
-    tile: "bg-volt-50",
-  },
-  {
-    label: "Ổn áp 3 pha khô",
-    href: "/on-ap-3-pha-kho",
-    icon: "threePhase",
-    tile: "bg-link-50",
-  },
-  {
-    label: "3 pha ngâm dầu",
-    href: "/on-ap-3-pha-ngam-dau",
-    icon: "oil",
-    tile: "bg-success-50",
-  },
-  {
-    label: "Biến áp hạ áp",
-    href: "/bien-ap-ha-ap-3-pha",
-    icon: "transformer",
-    tile: "bg-[#f1ecff]",
-  },
-  {
-    label: "Ổ cắm LIOA",
-    href: "/o-cam-day-cap",
-    icon: "socket",
-    tile: "bg-[#ffedeb]",
-  },
-  {
-    label: "Dây cáp điện",
-    href: "/o-cam-day-cap",
-    icon: "cable",
-    tile: "bg-mist-200",
-  },
-  {
-    label: "Giá thanh lý",
-    href: "/gia-thanh-ly",
-    icon: "tag",
-    tile: "bg-action text-white",
-  },
-  {
-    label: "Chọn công suất",
-    href: "/chon-cong-suat",
-    icon: "pulse",
-    tile: "bg-navy text-volt",
-  },
+const shortcuts: { label: string; href: string; icon: IconName; note?: string; tile?: string }[] = [
+  { label: "Ổn áp 1 pha", href: "/on-ap-lioa-1-pha", icon: "onePhase" },
+  { label: "Ổn áp 3 pha khô", href: "/on-ap-3-pha-kho", icon: "threePhase" },
+  { label: "3 pha ngâm dầu", href: "/on-ap-3-pha-ngam-dau", icon: "oil" },
+  { label: "Biến áp hạ áp", href: "/bien-ap-ha-ap-3-pha", icon: "transformer" },
+  { label: "Ổ cắm · Dây cáp", href: "/o-cam-day-cap", icon: "socket" },
+  { label: "Giá thanh lý", href: "/gia-thanh-ly", icon: "tag", tile: "bg-volt text-coal" },
+  { label: "Chọn công suất", href: "/chon-cong-suat", icon: "pulse", note: "Tính theo thiết bị", tile: "bg-coal text-volt" },
+  { label: "Thu mua máy cũ", href: "/thu-mua-may-cu", icon: "rotate", note: "Đổi máy, trừ tiền", tile: "bg-coal text-volt" },
 ];
 
 const needs = [
   {
     title: "Hộ gia đình",
+    Art: HouseArt,
     range: "3 – 10kVA",
     text: "Điều hoà, tủ lạnh, bình nóng lạnh, TV.",
     href: "/on-ap-lioa-1-pha",
   },
   {
     title: "Cửa hàng · Văn phòng",
+    Art: ShopArt,
     range: "10 – 30kVA",
     text: "Tủ đông, máy tính, điều hoà nhiều phòng.",
     href: "/on-ap-lioa-1-pha",
   },
   {
     title: "Nhà xưởng 3 pha",
+    Art: FactoryArt,
     range: "30 – 2000kVA",
     text: "Máy CNC, máy nén khí, dây chuyền sản xuất.",
     href: "/on-ap-3-pha-kho",
   },
 ];
 
-const steps = [
-  { title: "Kiểm tra nguồn gốc", text: "Đối chiếu tem, số seri và đời máy." },
-  {
-    title: "Vệ sinh & thay thế",
-    text: "Làm sạch, thay chổi than và linh kiện mòn.",
-  },
-  { title: "Chạy tải thực tế", text: "Cắm tải, quay video gửi bạn qua Zalo." },
-  {
-    title: "Giao & bảo hành",
-    text: "Giao, lắp đặt tận nơi và bảo hành tại cửa hàng.",
-  },
+const steps: { icon: IconName; title: string; text: string }[] = [
+  { icon: "shield", title: "Kiểm tra nguồn gốc", text: "Đối chiếu tem, số seri và đời máy." },
+  { icon: "wrench", title: "Vệ sinh & thay thế", text: "Làm sạch, thay chổi than và linh kiện mòn." },
+  { icon: "bolt", title: "Chạy tải thực tế", text: "Cắm tải, quay video gửi bạn qua Zalo." },
+  { icon: "truck", title: "Giao & bảo hành", text: "Giao, lắp đặt tận nơi và bảo hành tại cửa hàng." },
 ];
 
 export default async function HomePage() {
@@ -119,36 +74,45 @@ export default async function HomePage() {
   const discountOf = (i: ListingItem) => (i.compareAtPrice ? Math.round((1 - i.price / i.compareAtPrice) * 100) : 0);
   const maxDiscount = Math.max(0, ...clearance.map(discountOf));
   const reviews = site.googleReviews;
-  const stats = [
-    { value: "34 năm", label: "Thương hiệu LIOA" },
-    { value: "50+ nước", label: "LIOA xuất khẩu" },
-    { value: `${site.stores.length} cửa hàng`, label: "Tại Hà Nội" },
+  /** "79 máy · từ 1,9tr" dưới tên danh mục */
+  const summary = (href: string) => {
+    const items = href === "/gia-thanh-ly" ? clearance : available.filter((i) => `/${i.categorySlug}` === href);
+    return items.length > 0
+      ? `${items.length} máy · từ ${formatShortVnd(Math.min(...items.map((i) => i.price)))}`
+      : "Liên hệ báo giá";
+  };
+  const allStats: { icon: IconName; value: string | null; label: string }[] = [
+    { icon: "award", value: "34 năm", label: "Thương hiệu LIOA" },
+    { icon: "globe", value: "50+ nước", label: "LIOA xuất khẩu" },
+    { icon: "pin", value: `${site.stores.length} cửa hàng`, label: "Tại Hà Nội" },
     {
+      icon: "truck",
       value: site.deliveredCount && `${site.deliveredCount} máy`,
       label: "Đã giao",
     },
-  ].filter((s) => s.value);
+  ];
+  const stats = allStats.filter((s) => s.value);
 
   return (
     <ShopShell>
       <main>
-        <section className="bg-navy pt-4 pb-24 text-white md:pt-6 lg:pb-28">
+        <section className="bg-linear-to-b from-action-700 to-action-800 pt-4 pb-24 text-white md:pt-6 lg:pb-28">
           <div className="container-page">
             <HeroCarousel>
               <Slide art={<StabilizerArt />}>
                 <h1 className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
                   Ổn áp LIOA chính hãng, giá thanh lý — <span className="text-volt">test tải trước khi giao</span>
                 </h1>
-                <p className="max-w-[540px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">
+                <p className="max-w-[540px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">
                   Máy mới tồn kho, siêu lướt và đã qua sử dụng. Xem máy tại {site.stores.length} cửa hàng Hà Nội hoặc
                   nhận video chạy tải qua Zalo.
                 </p>
                 <div className="hidden gap-3 md:flex">
-                  <CallLink placement="hero" className="btn h-13 bg-action text-white">
-                    <Icon name="phone" size={18} />
+                  <CallLink placement="hero" className="btn sheen h-13 btn-white">
+                    <Icon name="phone" size={18} className="ring-phone shrink-0" />
                     Gọi {site.hotline.display}
                   </CallLink>
-                  <ZaloLink placement="hero" className="btn h-13 bg-zalo text-white">
+                  <ZaloLink placement="hero" className="btn h-13 btn-zalo">
                     Chat Zalo
                   </ZaloLink>
                 </div>
@@ -169,11 +133,11 @@ export default async function HomePage() {
                       </>
                     )}
                   </p>
-                  <p className="max-w-[540px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">
+                  <p className="max-w-[540px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">
                     {clearance.length} máy đang xả kho, mỗi máy chỉ có số lượng ít. Máy nào cũng được chạy tải trước khi
                     giao.
                   </p>
-                  <Link href="/gia-thanh-ly" className="btn h-13 self-start bg-volt text-navy">
+                  <Link href="/gia-thanh-ly" className="btn h-13 self-start btn-volt">
                     Xem máy thanh lý →
                   </Link>
                 </Slide>
@@ -182,14 +146,14 @@ export default async function HomePage() {
                 <p className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
                   Đổi máy cũ, <span className="text-volt">trừ thẳng vào máy mới</span>
                 </p>
-                <p className="max-w-[540px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">
+                <p className="max-w-[540px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">
                   Thu mua ổn áp LIOA, Standa cũ tại Hà Nội. Gửi ảnh máy qua Zalo để nhận báo giá.
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  <Link href="/thu-mua-may-cu" className="btn h-13 bg-volt text-navy">
+                  <Link href="/thu-mua-may-cu" className="btn h-13 btn-volt">
                     Xem cách thu mua →
                   </Link>
-                  <ZaloLink placement="hero-trade-in" className="btn h-13 bg-zalo text-white">
+                  <ZaloLink placement="hero-trade-in" className="btn h-13 btn-zalo">
                     Gửi ảnh qua Zalo
                   </ZaloLink>
                 </div>
@@ -201,29 +165,43 @@ export default async function HomePage() {
         <div className="container-page relative -mt-16 flex flex-col gap-10 pb-12 lg:-mt-18 lg:gap-16 lg:pb-16">
           <nav
             aria-label="Danh mục nổi bật"
-            className="grid grid-cols-4 gap-x-2 gap-y-4 rounded-[20px] border border-line bg-white px-3 py-4 shadow-card md:p-5 lg:grid-cols-8 lg:px-6 lg:py-6"
+            data-reveal="items"
+            className="grid grid-cols-2 gap-1.5 rounded-[24px] border border-line bg-white p-2 shadow-card md:gap-2 md:p-3 lg:grid-cols-4 lg:p-4"
           >
             {shortcuts.map((s) => (
               <Link
-                key={s.label}
+                key={s.href}
                 href={s.href}
-                className="flex flex-col items-center gap-2 text-center text-xs leading-4 font-semibold no-underline md:text-sm md:leading-[18px]"
+                className="group flex items-center gap-2.5 rounded-2xl p-2 no-underline transition-colors hover:bg-action-50 md:gap-3.5 md:p-3"
               >
-                <span className={`flex size-13 items-center justify-center rounded-2xl lg:size-16 ${s.tile}`}>
-                  <Icon name={s.icon} size={26} strokeWidth={1.8} />
+                <span
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] transition duration-300 group-hover:scale-105 group-hover:-rotate-4 md:size-15 ${s.tile ?? "bg-linear-to-br from-[#ee4a3c] to-action-700 text-white"}`}
+                >
+                  <Icon name={s.icon} size={28} strokeWidth={1.8} className="shrink-0 max-md:size-6" />
                 </span>
-                {s.label}
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <b className="text-[13px] leading-[18px] md:text-base md:leading-[22px]">{s.label}</b>
+                  <span className="text-[11px] leading-4 text-body md:text-[13px]">{s.note ?? summary(s.href)}</span>
+                </span>
               </Link>
             ))}
           </nav>
 
           <Finder items={available.map(({ phase, kva }) => ({ phase, kva }))} />
 
-          <dl className="-mt-4 grid grid-cols-3 gap-2 text-center lg:-mt-8 lg:flex lg:justify-around">
+          <dl
+            data-reveal="items"
+            className="-mt-4 flex divide-x divide-line rounded-[20px] border border-line bg-white py-4 lg:-mt-8 lg:py-6"
+          >
             {stats.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse">
-                <dt className="text-xs text-body md:text-sm">{s.label}</dt>
-                <dd className="text-lg font-extrabold md:text-2xl lg:text-[28px]">{s.value}</dd>
+              <div key={s.label} className="flex flex-1 items-center justify-center gap-4 px-2 text-center md:text-left">
+                <span className="hidden size-13 items-center justify-center rounded-full bg-action-50 text-action md:flex">
+                  <Icon name={s.icon} size={26} strokeWidth={1.8} />
+                </span>
+                <div className="flex flex-col-reverse">
+                  <dt className="text-xs text-body md:text-sm">{s.label}</dt>
+                  <dd className="text-lg font-extrabold text-action md:text-2xl lg:text-[28px]">{s.value}</dd>
+                </div>
               </div>
             ))}
           </dl>
@@ -231,20 +209,25 @@ export default async function HomePage() {
           <FlashSale items={available.filter((i) => i.clearance)} endsAt={site.flashSaleEndsAt} />
 
           <section className="flex flex-col gap-5">
-            <h2 className="text-[22px] leading-[30px] font-bold lg:text-[28px] lg:leading-9">
-              Chọn công suất theo nhu cầu
-            </h2>
-            <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+            <SectionTitle eyebrow="Gợi ý nhanh">Chọn công suất theo nhu cầu</SectionTitle>
+            <div data-reveal="items" className="grid gap-3 md:grid-cols-3 md:gap-4">
               {needs.map((n) => (
                 <Link
                   key={n.title}
                   href={n.href}
-                  className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-white p-5 no-underline transition-shadow hover:shadow-card lg:p-6"
+                  className="group flex flex-col overflow-hidden rounded-[20px] border border-line bg-white no-underline transition duration-300 hover:-translate-y-1 hover:border-action/40 hover:shadow-card"
                 >
-                  <span className="text-sm font-semibold text-body">{n.title}</span>
-                  <b className="text-[22px] font-extrabold lg:text-2xl">{n.range}</b>
-                  <span className="text-[15px] leading-6 text-body">{n.text}</span>
-                  <span className="mt-1 text-sm font-bold text-link">Xem máy →</span>
+                  <span className="bg-linear-to-b from-action-50 to-action-100 px-6 pt-5">
+                    <n.Art />
+                  </span>
+                  <span className="flex flex-1 flex-col gap-1.5 p-5 lg:p-6">
+                    <span className="text-sm font-semibold text-body">{n.title}</span>
+                    <b className="text-2xl font-extrabold text-action lg:text-[28px] lg:leading-9">{n.range}</b>
+                    <span className="text-[15px] leading-6 text-body">{n.text}</span>
+                    <span className="mt-auto pt-2 text-sm font-bold text-action-700">
+                      Xem máy <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+                    </span>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -257,19 +240,23 @@ export default async function HomePage() {
             </p>
           </section>
 
-          <section className="flex flex-col gap-6 rounded-[20px] bg-navy p-5 text-white md:p-8 lg:p-10">
-            <h2 className="text-[22px] leading-[30px] font-bold lg:text-[28px] lg:leading-9">
-              Máy cũ nhưng không “mua mò”
-            </h2>
-            <ol className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <section className="flex flex-col gap-7 rounded-[24px] border border-line bg-white p-5 md:p-8 lg:gap-10 lg:p-10">
+            <SectionTitle eyebrow="Quy trình 4 bước">Máy cũ nhưng không “mua mò”</SectionTitle>
+            <ol data-reveal="items" className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
               {steps.map((s, i) => (
-                <li key={s.title} className="flex gap-3.5 lg:flex-col">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-volt font-extrabold text-navy">
-                    {i + 1}
+                <li
+                  key={s.title}
+                  className="relative flex gap-4 not-last:after:absolute not-last:after:border-dashed not-last:after:border-action/35 max-md:not-last:after:top-16 max-md:not-last:after:-bottom-5 max-md:not-last:after:left-7 max-md:not-last:after:border-l-2 lg:flex-col lg:not-last:after:top-8 lg:not-last:after:right-[-24px] lg:not-last:after:left-20 lg:not-last:after:border-t-2"
+                >
+                  <span className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#ee4a3c] to-action-700 text-white lg:size-16">
+                    <Icon name={s.icon} size={28} strokeWidth={1.8} />
+                    <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-volt text-xs font-extrabold text-coal ring-3 ring-white">
+                      {i + 1}
+                    </span>
                   </span>
                   <span className="flex flex-col gap-1">
                     <b className="text-lg">{s.title}</b>
-                    <span className="text-[15px] leading-6 text-navy-100">{s.text}</span>
+                    <span className="text-[15px] leading-6 text-body">{s.text}</span>
                   </span>
                 </li>
               ))}
@@ -310,18 +297,18 @@ export default async function HomePage() {
             </section>
           )}
 
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
+          <div data-reveal="items" className="grid gap-10 lg:grid-cols-2 lg:gap-8">
             <section className="flex flex-col gap-4">
-              <h2 className="text-[22px] font-bold lg:text-[28px]">Câu hỏi thường gặp</h2>
+              <SectionTitle eyebrow="Giải đáp">Câu hỏi thường gặp</SectionTitle>
               <FaqList items={homeFaq} />
             </section>
             <section className="flex flex-col gap-4">
-              <h2 className="text-[22px] font-bold lg:text-[28px]">Xem máy tại cửa hàng</h2>
+              <SectionTitle eyebrow={`${site.stores.length} địa chỉ Hà Nội`}>Xem máy tại cửa hàng</SectionTitle>
               <StoreCards />
             </section>
           </div>
 
-          <section className="grid items-center gap-5 rounded-[20px] bg-action-700 p-5 text-white md:p-8 lg:grid-cols-[1fr_1.2fr] lg:gap-10 lg:p-10">
+          <section data-reveal="block" className="grid items-center gap-5 rounded-[20px] panel-brand p-5 text-white md:p-8 lg:grid-cols-[1fr_1.2fr] lg:gap-10 lg:p-10">
             <div className="flex flex-col gap-2">
               <h2 className="text-2xl leading-8 font-extrabold lg:text-[32px] lg:leading-10">
                 Không chắc cần bao nhiêu kVA?
@@ -331,7 +318,7 @@ export default async function HomePage() {
             <LeadForm
               kind="goi-lai"
               submitLabel="Gọi lại cho tôi"
-              submitClassName="bg-volt text-navy"
+              submitClassName="btn-volt"
               className="grid gap-3 sm:grid-cols-[1fr_auto]"
             />
           </section>

@@ -63,7 +63,7 @@ export function Gallery() {
               aria-label={image.alt}
               aria-pressed={image === current}
               onClick={() => setSelected(i)}
-              className="relative aspect-square overflow-hidden rounded-xl border-2 border-line aria-pressed:border-navy"
+              className="relative aspect-square overflow-hidden rounded-xl border-2 border-line aria-pressed:border-action"
             >
               <ProductPhoto image={image} sizes="120px" />
             </button>

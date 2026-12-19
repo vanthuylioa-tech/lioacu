@@ -20,7 +20,7 @@ export function Viewer3D({ product }: { product: Product }) {
   const interior = product.interiorImages[0];
 
   return (
-    <div ref={panel} className="flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-navy-700 text-white">
+    <div ref={panel} className="flex min-w-0 flex-col overflow-hidden rounded-[18px] bg-coal-700 text-white">
       <div className="flex items-center gap-2 p-3">
         {modes.length > 1 ? (
           modes.map((m) => (
@@ -29,7 +29,7 @@ export function Viewer3D({ product }: { product: Product }) {
               type="button"
               aria-pressed={mode === m.id}
               onClick={() => setMode(m.id)}
-              className="h-10 rounded-full px-3.5 text-sm font-semibold aria-pressed:bg-volt aria-pressed:text-navy"
+              className="h-10 rounded-full px-3.5 text-sm font-semibold aria-pressed:bg-volt aria-pressed:text-coal"
             >
               {m.label}
             </button>
@@ -144,7 +144,7 @@ function BoxModel({ name }: { name: string }) {
     setAngle((a) => ({ x: Math.max(-35, Math.min(10, a.x - dy * 0.3)), y: a.y + dx * 0.5 })),
   );
   const face = "absolute flex items-center justify-center backface-hidden";
-  const hotspot = "flex size-6 items-center justify-center rounded-full bg-volt text-xs font-extrabold text-navy";
+  const hotspot = "flex size-6 items-center justify-center rounded-full bg-volt text-xs font-extrabold text-coal";
 
   return (
     <div
@@ -159,17 +159,17 @@ function BoxModel({ name }: { name: string }) {
         className="relative h-[210px] w-[170px] transform-3d max-md:-translate-y-4 max-md:scale-75"
         style={{ transform: `rotateX(${angle.x}deg) rotateY(${angle.y}deg)` }}
       >
-        <div className={`${face} inset-0 flex-col gap-4 rounded-md bg-mist text-navy`} style={{ transform: "translateZ(100px)" }}>
-          <span className="relative flex size-20 items-center justify-center rounded-full border-4 border-navy bg-white">
+        <div className={`${face} inset-0 flex-col gap-4 rounded-md bg-mist text-coal`} style={{ transform: "translateZ(100px)" }}>
+          <span className="relative flex size-20 items-center justify-center rounded-full border-4 border-coal bg-white">
             <span className="h-8 w-[3px] origin-bottom -translate-y-3 rotate-30 bg-action" />
             <span className={`${hotspot} absolute -top-2 -right-3`}>1</span>
           </span>
-          <span className="relative flex gap-2 rounded bg-navy px-4 py-2">
+          <span className="relative flex gap-2 rounded bg-coal px-4 py-2">
             <span className="size-3 rounded-full bg-mist" />
             <span className="size-3 rounded-full bg-mist" />
             <span className={`${hotspot} absolute -top-3 -right-4`}>2</span>
           </span>
-          <b className="rounded bg-navy px-4 py-0.5 text-sm text-volt">LIOA</b>
+          <b className="rounded bg-coal px-4 py-0.5 text-sm text-volt">LIOA</b>
         </div>
         <div className={`${face} inset-0 rounded-md bg-line-strong`} style={{ transform: "rotateY(180deg) translateZ(100px)" }} />
         {[90, -90].map((deg) => (
@@ -179,7 +179,7 @@ function BoxModel({ name }: { name: string }) {
             style={{ transform: `rotateY(${deg}deg) translateZ(85px)` }}
           >
             {Array.from({ length: 6 }, (_, i) => (
-              <span key={i} className="h-1.5 w-28 rounded-full bg-navy-300/60" />
+              <span key={i} className="h-1.5 w-28 rounded-full bg-coal-300/60" />
             ))}
           </div>
         ))}
@@ -188,7 +188,7 @@ function BoxModel({ name }: { name: string }) {
           style={{ transform: "rotateX(90deg) translateZ(105px)" }}
         />
       </div>
-      <div className="pointer-events-none absolute bottom-3 left-4 flex flex-col gap-1 text-xs text-navy-100">
+      <div className="pointer-events-none absolute bottom-3 left-4 flex flex-col gap-1 text-xs text-coal-100">
         <span>
           <b className="text-volt">1</b> Đồng hồ kim
         </span>
@@ -203,7 +203,7 @@ function BoxModel({ name }: { name: string }) {
 
 function DragHint() {
   return (
-    <span className="pointer-events-none absolute right-4 bottom-3 flex items-center gap-1.5 rounded-full bg-navy/70 px-3 py-1.5 text-xs">
+    <span className="pointer-events-none absolute right-4 bottom-3 flex items-center gap-1.5 rounded-full bg-coal/70 px-3 py-1.5 text-xs">
       <Icon name="rotate" size={14} />
       Kéo để xoay
     </span>
@@ -211,5 +211,5 @@ function DragHint() {
 }
 
 function Centered({ children }: { children: ReactNode }) {
-  return <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-navy-100">{children}</p>;
+  return <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-coal-100">{children}</p>;
 }

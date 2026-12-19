@@ -128,7 +128,7 @@ export function Checkout() {
 
   const lines = priced?.lines ?? [];
   const busy = sending || loading || !priced;
-  const card = "flex flex-col gap-4 rounded-[18px] border border-line bg-white p-4 lg:p-6";
+  const card = "flex flex-col gap-4 rounded-[24px] border border-line bg-white p-4 lg:p-6";
 
   return (
     <>
@@ -142,7 +142,7 @@ export function Checkout() {
             {!priced && error && (
               <div className="flex flex-col items-start gap-3">
                 <p role="alert" className="text-action-700">{error}</p>
-                <button type="button" onClick={() => setAttempt(attempt + 1)} className="btn h-11 border-[1.5px] border-navy">
+                <button type="button" onClick={() => setAttempt(attempt + 1)} className="btn h-11 btn-outline">
                   Thử lại
                 </button>
               </div>
@@ -230,7 +230,7 @@ export function Checkout() {
               />
             </div>
             <label className="flex min-h-11 items-center gap-2.5 text-[15px]">
-              <input type="checkbox" checked={invoice} onChange={(e) => setInvoice(e.target.checked)} className="size-5 accent-navy" />
+              <input type="checkbox" checked={invoice} onChange={(e) => setInvoice(e.target.checked)} className="size-5 accent-action" />
               Xuất hoá đơn VAT cho công ty
             </label>
             {invoice && (
@@ -257,7 +257,7 @@ export function Checkout() {
           {priced && error && (
             <p role="alert" className="rounded-lg bg-action-100 p-3 text-sm font-medium text-action-700">{error}</p>
           )}
-          <button form={FORM_ID} disabled={busy} className="btn h-14 bg-action text-lg text-white disabled:opacity-60 max-lg:hidden">
+          <button form={FORM_ID} disabled={busy} className="btn sheen h-14 btn-primary text-lg disabled:opacity-60 max-lg:hidden">
             {sending ? "Đang gửi…" : "Đặt hàng"}
           </button>
           <p className="text-[13px] leading-5 text-body">
@@ -272,7 +272,7 @@ export function Checkout() {
             <span className="text-xs text-body">Tổng cộng</span>
             <b className="text-xl font-extrabold text-action tabular-nums">{priced ? formatVnd(priced.total) : "…"}</b>
           </span>
-          <button form={FORM_ID} disabled={busy} className="btn h-13 flex-1 bg-action text-base text-white disabled:opacity-60 md:max-w-[320px]">
+          <button form={FORM_ID} disabled={busy} className="btn h-13 flex-1 btn-primary text-base disabled:opacity-60 md:max-w-[320px]">
             {sending ? "Đang gửi…" : "Đặt hàng"}
           </button>
         </div>
@@ -286,7 +286,7 @@ function Progress({ step }: { step: 1 | 2 }) {
     <ol aria-label="Các bước đặt hàng" className="flex items-center justify-center gap-2 text-xs font-semibold md:gap-4 md:text-sm">
       {["Giỏ hàng", "Thông tin nhận hàng", "Xác nhận"].map((label, i) => (
         <li key={label} aria-current={i === step ? "step" : undefined} className={`flex items-center gap-1.5 md:gap-2 ${i > step ? "text-muted" : ""}`}>
-          <span className={`flex size-7 items-center justify-center rounded-full ${i < step ? "bg-success text-white" : i === step ? "bg-navy text-white" : "bg-line"}`}>
+          <span className={`flex size-7 items-center justify-center rounded-full ${i < step ? "bg-success text-white" : i === step ? "bg-action text-white" : "bg-line"}`}>
             {i < step ? <Icon name="check" size={16} strokeWidth={3} /> : i + 1}
           </span>
           {label}
@@ -308,7 +308,7 @@ function CouponForm({ applied, tried, loading, onApply }: { applied: string | nu
     >
       <div className="flex gap-2">
         <input aria-label="Mã giảm giá" placeholder="Mã giảm giá" value={code} maxLength={32} onChange={(e) => setCode(e.target.value)} className="field h-12!" />
-        <button className="btn h-12 shrink-0 border-[1.5px] border-navy px-4! text-sm">Áp dụng</button>
+        <button className="btn h-12 shrink-0 btn-outline px-4! text-sm">Áp dụng</button>
       </div>
       <span role="status" className="text-[13px]">
         {applied && <span className="text-success">Đã áp dụng mã {applied}</span>}
@@ -331,7 +331,7 @@ function Confirmed({ confirmation: { code, total, payment } }: { confirmation: C
     <>
       <Progress step={2} />
       <section role="status" className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 rounded-[20px] border border-line bg-white p-6 text-center lg:p-10">
-        <span className="flex size-16 items-center justify-center rounded-full bg-success-50 text-success">
+        <span className="pop flex size-20 items-center justify-center rounded-full bg-success-50 text-success">
           <Icon name="check" size={34} strokeWidth={3} />
         </span>
         <h1 className="text-2xl font-extrabold">Đã nhận đơn hàng</h1>
@@ -351,8 +351,8 @@ function Confirmed({ confirmation: { code, total, payment } }: { confirmation: C
           </div>
         )}
         <div className="flex flex-wrap justify-center gap-2.5">
-          <CallLink placement="order_confirmed" className="btn h-12 bg-action text-white">Gọi {site.hotline.display}</CallLink>
-          <Link href="/" className="btn h-12 border-[1.5px] border-navy">Về trang chủ</Link>
+          <CallLink placement="order_confirmed" className="btn h-12 btn-primary">Gọi {site.hotline.display}</CallLink>
+          <Link href="/" className="btn h-12 btn-outline">Về trang chủ</Link>
         </div>
       </section>
     </>
@@ -361,11 +361,13 @@ function Confirmed({ confirmation: { code, total, payment } }: { confirmation: C
 
 function EmptyCart({ notice }: { notice: string | null }) {
   return (
-    <section className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 rounded-[20px] border border-line bg-white p-8 text-center">
-      <Icon name="cart" size={44} className="text-muted" />
+    <section className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 rounded-[24px] border border-line bg-white p-8 text-center shadow-card lg:p-12">
+      <span className="hero-float flex size-28 items-center justify-center rounded-full bg-action-50 text-action">
+        <Icon name="cart" size={52} strokeWidth={1.6} />
+      </span>
       <h1 className="text-2xl font-extrabold">Giỏ hàng đang trống</h1>
       {notice && <p className="text-[15px] text-body">{notice}</p>}
-      <Link href="/on-ap-lioa-1-pha" className="btn h-12 bg-navy text-white">Xem ổn áp 1 pha</Link>
+      <Link href="/on-ap-lioa-1-pha" className="btn h-12 btn-primary">Xem ổn áp 1 pha</Link>
     </section>
   );
 }
@@ -381,8 +383,8 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function Choice({ name, checked, onSelect, title, text }: { name: string; checked: boolean; onSelect: () => void; title: string; text: string }) {
   return (
-    <label className="flex min-h-16 items-center gap-3 rounded-[14px] border-[1.5px] border-line-strong p-3.5 has-checked:border-navy has-checked:shadow-[inset_0_0_0_1px_var(--color-navy)]">
-      <input type="radio" name={name} checked={checked} onChange={onSelect} className="size-5 shrink-0 accent-navy" />
+    <label className="flex min-h-16 items-center gap-3 rounded-[14px] border-[1.5px] border-line-strong p-3.5 has-checked:border-action has-checked:shadow-[inset_0_0_0_1px_var(--color-action)]">
+      <input type="radio" name={name} checked={checked} onChange={onSelect} className="size-5 shrink-0 accent-action" />
       <span className="flex flex-col">
         <b className="text-[15px]">{title}</b>
         <span className="text-[13px] leading-5 text-body">{text}</span>

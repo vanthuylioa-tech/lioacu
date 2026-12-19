@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { categories } from "@/content/categories";
 import { site } from "@/content/site";
 import { CartButton } from "./cart-button";
 import { Logo } from "./logo";
+import { MainNav } from "./main-nav";
 import { MobileMenu } from "./mobile-menu";
 import { SearchForm } from "./search-form";
 
@@ -18,8 +18,8 @@ export type MobileHeader = { kind: "full" } | { kind: "title"; title: string; ba
 
 export function Header({ mobile }: { mobile: MobileHeader }) {
   return (
-    <header className="border-b border-line bg-white max-md:has-data-[mobile=none]:border-0">
-      <div className="hidden bg-navy text-xs text-navy-100 md:block lg:text-[13px]">
+    <header className="border-b border-line bg-white lg:border-0 max-md:has-data-[mobile=none]:border-0">
+      <div className="hidden bg-action-800 text-xs text-white/90 md:block lg:text-[13px]">
         <div className="container-page flex h-9 items-center justify-between lg:h-10">
           <span className="lg:hidden">3 cửa hàng Hà Nội · mở cửa tất cả các ngày</span>
           <span className="hidden lg:inline">
@@ -60,36 +60,17 @@ export function Header({ mobile }: { mobile: MobileHeader }) {
         <MobileMenu className="rounded-xl border-[1.5px] border-line lg:hidden" />
         <Logo tagline />
         <SearchForm />
-        <CallLink placement="header" className="btn hidden h-11 bg-action px-4! text-[15px] text-white lg:inline-flex">
-          <Icon name="phone" size={18} />
+        <CallLink placement="header" className="btn sheen hidden h-11 btn-primary px-4! text-[15px] lg:inline-flex">
+          <Icon name="phone" size={18} className="ring-phone shrink-0" />
           <span className="whitespace-nowrap">{site.hotline.display}</span>
         </CallLink>
-        <ZaloLink placement="header" className="btn hidden h-11 bg-zalo px-4! text-[15px] text-white lg:inline-flex">
+        <ZaloLink placement="header" className="btn hidden h-11 btn-zalo px-4! text-[15px] lg:inline-flex">
           Zalo
         </ZaloLink>
         <CartButton />
       </div>
 
-      <nav
-        aria-label="Danh mục chính"
-        className="container-page hidden h-11 items-center gap-5 text-[13px] font-semibold whitespace-nowrap lg:flex xl:gap-7 xl:text-sm"
-      >
-        {categories.map((c) => (
-          <Link
-            key={c.slug}
-            href={`/${c.slug}`}
-            className={`no-underline hover:text-link ${c.clearanceOnly ? "text-action" : ""}`}
-          >
-            {c.navName}
-          </Link>
-        ))}
-        <Link href="/chon-cong-suat" className="ml-auto text-body no-underline hover:text-link">
-          Chọn công suất
-        </Link>
-        <Link href="/cua-hang" className="text-body no-underline hover:text-link">
-          Cửa hàng
-        </Link>
-      </nav>
+      <MainNav />
     </header>
   );
 }

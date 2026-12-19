@@ -23,8 +23,8 @@ export function FilterPanel({
   onChange: (patch: Partial<Filters>) => void;
 }) {
   const group = "flex flex-col gap-1 border-b border-line py-4 first:pt-0 last:border-0";
-  const row = "flex min-h-10 items-center gap-2.5 text-sm";
-  const box = "size-[18px] shrink-0 accent-navy";
+  const row = "-mx-2 flex min-h-10 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors hover:bg-action-50 has-checked:font-semibold";
+  const box = "size-[18px] shrink-0 accent-action";
 
   return (
     <div className="flex flex-col">
@@ -38,8 +38,8 @@ export function FilterPanel({
               checked={filters.conditions.includes(id)}
               onChange={() => onChange({ conditions: toggle(filters.conditions, id) })}
             />
-            {conditions[id].label}
-            <span className="ml-auto text-muted">{count}</span>
+            {conditions[id].short}
+            <span className="ml-auto rounded-full bg-mist-200 px-2 py-0.5 text-xs font-semibold text-body">{count}</span>
           </label>
         ))}
       </fieldset>

@@ -1,3 +1,14 @@
+import type { IconName } from "@/components/ui/icons";
+
+export const categoryIcons: Record<string, IconName> = {
+  "on-ap-lioa-1-pha": "onePhase",
+  "on-ap-3-pha-kho": "threePhase",
+  "on-ap-3-pha-ngam-dau": "oil",
+  "bien-ap-ha-ap-3-pha": "transformer",
+  "o-cam-day-cap": "socket",
+  "gia-thanh-ly": "tag",
+};
+
 export const supportLinks = [
   { label: "Hướng dẫn chọn công suất", href: "/chon-cong-suat" },
   { label: "Chính sách bảo hành", href: "/chinh-sach/bao-hanh" },

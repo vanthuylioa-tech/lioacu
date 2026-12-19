@@ -1,4 +1,4 @@
-# LIOA Nhật Linh – website bán hàng
+# LIOA Cũ – website bán hàng
 
 Next.js 15 (App Router), TypeScript, Tailwind CSS v4. Giao diện và API nằm chung một app.
 
@@ -25,6 +25,7 @@ npm run dev        # http://localhost:4310
 | Số điện thoại, cửa hàng, MST, bảo hành, tài khoản ngân hàng, hạn flash sale, đánh giá Google | `src/content/site.ts` |
 | Sản phẩm, giá, tồn kho, ảnh, video, 3D, banner | Trang quản trị `/quan-tri` (cần MySQL) |
 | Dữ liệu sản phẩm ban đầu (nạp vào MySQL lần đầu) | `src/content/catalog.json`, sinh bởi `npm run import:wp` |
+| Bài giới thiệu sản phẩm viết lại (thay bài từ WordPress) | `src/content/product-intros.json`; đã có MySQL thì sửa ở `/quan-tri` |
 | Danh mục và đoạn tư vấn cuối trang | `src/content/categories.ts` |
 | Landing quảng cáo `/lp/<keyword>` | `src/content/landings.ts` |
 | Câu hỏi thường gặp, chính sách | `src/content/faq.ts`, `src/content/policies.ts` |
@@ -52,6 +53,8 @@ Mọi truy cập dữ liệu đi qua `src/server/repositories`. Có `DATABASE_UR
 - **Cục bộ** (khi chưa có MySQL): sản phẩm đọc từ `catalog.json`, đơn và báo giá ghi vào `.data/*.jsonl`, tồn kho không tự trừ, trang quản trị chỉ xem.
 
 Sau khi đã có MySQL, chạy lại `npm run import:wp` không ghi đè dữ liệu trong database (chỉ dùng khi database còn trống).
+
+Bài giới thiệu là ngoại lệ: khi web khởi động, bài nào trong database còn nguyên văn bản WordPress cũ thì được thay bằng bản trong `product-intros.json`. Bài đã sửa trong quản trị được giữ nguyên.
 
 ## Trang quản trị `/quan-tri`
 

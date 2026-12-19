@@ -9,7 +9,7 @@ export function FaqList({ items }: { items: Faq[] }) {
         <details key={item.question} open={i === 0} className="group rounded-[14px] border border-line bg-white">
           <summary className="flex min-h-13 list-none items-center justify-between gap-3 px-4 py-3 font-semibold lg:px-5 [&::-webkit-details-marker]:hidden">
             {item.question}
-            <span aria-hidden="true" className="text-xl text-body group-open:rotate-45">
+            <span aria-hidden="true" className="text-xl text-action transition-transform duration-200 group-open:rotate-45">
               +
             </span>
           </summary>

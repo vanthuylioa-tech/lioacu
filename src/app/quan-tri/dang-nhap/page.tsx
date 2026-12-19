@@ -8,7 +8,7 @@ export default async function LoginPage() {
   if (await isAdmin()) redirect("/quan-tri");
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-5 px-5">
-      <h1 className="text-2xl font-extrabold">Quản trị LIOA Nhật Linh</h1>
+      <h1 className="text-2xl font-extrabold">Quản trị LIOA Cũ</h1>
       {adminEnabled() ? (
         <LoginForm />
       ) : (

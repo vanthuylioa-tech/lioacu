@@ -19,10 +19,10 @@ export function FlashSale({ items, endsAt }: { items: ListingItem[]; endsAt: str
   const visible = items.filter(tab.match).slice(0, 8);
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-line bg-white">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 bg-action px-4 py-3.5 text-white lg:px-6">
+    <section data-reveal="block" className="overflow-hidden rounded-[20px] border border-line bg-white">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 panel-brand sheen px-4 py-3.5 text-white lg:px-6">
         <h2 className="flex items-center gap-2 text-lg font-extrabold lg:text-[22px]">
-          <Icon name="bolt" filled size={22} className="text-volt" />
+          <Icon name="bolt" filled size={22} className="hero-blink shrink-0 text-volt" />
           Giá thanh lý hôm nay
         </h2>
         {endsAt && <Countdown endsAt={endsAt} />}
@@ -38,7 +38,7 @@ export function FlashSale({ items, endsAt }: { items: ListingItem[]; endsAt: str
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+        <div data-reveal="items" className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {visible.map((item) => (
             <ProductCard key={item.sku} item={item} layout="featured" showStockBar />
           ))}
@@ -66,7 +66,7 @@ function Countdown({ endsAt }: { endsAt: string }) {
     <span className="flex items-center gap-1.5 text-sm font-semibold tabular-nums">
       Kết thúc sau {days > 0 && `${days} ngày`}
       {parts.map((n, i) => (
-        <span key={i} className="rounded-md bg-navy px-2 py-1">
+        <span key={i} className="rounded-md bg-coal px-2 py-1">
           {String(n).padStart(2, "0")}
         </span>
       ))}

@@ -37,7 +37,8 @@ export function Sheet({
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       aria-label={title}
-      className={`fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none rounded-t-[20px] bg-white text-ink backdrop:bg-navy/70 md:inset-y-0 md:h-dvh md:max-h-none md:w-[380px] md:rounded-none ${
+      data-side={side}
+      className={`fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none rounded-t-[20px] bg-white text-ink backdrop:bg-coal/70 md:inset-y-0 md:h-dvh md:max-h-none md:w-[380px] md:rounded-none ${
         side === "right" ? "md:right-0 md:left-auto" : "md:right-auto md:left-0"
       }`}
     >

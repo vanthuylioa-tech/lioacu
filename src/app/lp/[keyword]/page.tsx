@@ -12,6 +12,7 @@ import { ProductPhoto } from "@/components/product/product-photo";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { getLanding, landings, pickLandingItems } from "@/content/landings";
+import { SectionTitle } from "@/components/ui/section-title";
 import { site, warrantyText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatVnd } from "@/lib/format";
@@ -57,27 +58,26 @@ export default async function LandingPage({ params }: Props) {
   const [before, after] = landing.h1.split(landing.highlight);
   const heroImage = items.find((i) => i.image)?.image;
   const fromPrice = items.length > 0 ? Math.min(...items.map((i) => i.price)) : null;
-  const heading = "text-[22px] leading-[30px] font-bold lg:text-[32px] lg:leading-10";
 
   return (
     <>
       <header className="border-b border-line bg-white">
         <div className="container-page flex h-16 items-center gap-3 lg:h-18">
           <Logo tagline href={null} />
-          <CallLink placement="landing_header" className="btn ml-auto h-11 bg-action px-3.5! text-[15px] whitespace-nowrap text-white">
+          <CallLink placement="landing_header" className="btn ml-auto h-11 btn-primary px-3.5! text-[15px] whitespace-nowrap">
             <Icon name="phone" size={18} />
             {site.hotline.display}
           </CallLink>
-          <ZaloLink placement="landing_header" className="btn hidden h-11 bg-zalo px-4! text-[15px] text-white md:inline-flex">
+          <ZaloLink placement="landing_header" className="btn hidden h-11 btn-zalo px-4! text-[15px] md:inline-flex">
             Zalo
           </ZaloLink>
         </div>
       </header>
 
       <main>
-        <section className="bg-navy text-white">
+        <section data-active="true" className="panel-brand text-white">
           <div className="container-page grid items-center gap-7 py-7 md:py-10 lg:grid-cols-[1.2fr_1fr] lg:gap-14 lg:py-16">
-            <div className="flex flex-col gap-4 lg:gap-5">
+            <div className="hero-text flex flex-col gap-4 lg:gap-5">
               <h1 className="text-[30px] leading-[38px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
                 {before}
                 <span className="text-volt">{landing.highlight}</span>
@@ -88,7 +88,7 @@ export default async function LandingPage({ params }: Props) {
                   Giá từ <span className="text-volt tabular-nums">{formatVnd(fromPrice)}</span>
                 </p>
               )}
-              <p className="max-w-[560px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">{landing.intro}</p>
+              <p className="max-w-[560px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">{landing.intro}</p>
               <ul className="grid gap-2.5 text-[15px] leading-6 md:grid-cols-2">
                 {landing.ticks.map((t) => (
                   <li key={t} className="flex gap-2.5">
@@ -127,10 +127,10 @@ export default async function LandingPage({ params }: Props) {
 
           {items.length > 0 && (
             <section className="flex flex-col gap-4 lg:gap-6">
-              <h2 className={heading}>Máy đang có sẵn</h2>
+              <SectionTitle eyebrow="Còn hàng">Máy đang có sẵn</SectionTitle>
               <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
                 {items.map((i) => (
-                  <article key={i.sku} className="relative flex flex-col overflow-hidden rounded-[18px] border border-line bg-white">
+                  <article key={i.sku} className="relative flex flex-col overflow-hidden rounded-[20px] border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-action/40 hover:shadow-card">
                     <div className="relative aspect-[4/3]">
                       <ProductPhoto image={i.image} sizes="(min-width: 1024px) 290px, 50vw" />
                       <ConditionBadge condition={i.condition} className="absolute top-2.5 left-2.5" />
@@ -153,13 +153,13 @@ export default async function LandingPage({ params }: Props) {
           )}
 
           <section className="flex flex-col gap-4 lg:gap-6">
-            <h2 className={heading}>So sánh trước khi mua</h2>
+            <SectionTitle eyebrow="Minh bạch">So sánh trước khi mua</SectionTitle>
             <div className="overflow-x-auto rounded-[18px] border border-line bg-white" tabIndex={0} role="region" aria-label="Bảng so sánh">
               <table className="w-full min-w-[620px] text-left text-[15px] leading-6">
                 <thead>
                   <tr className="border-b border-line">
                     <td className="p-4" />
-                    <th scope="col" className="bg-volt-50 p-4">Máy cũ tại Nhật Linh</th>
+                    <th scope="col" className="bg-action p-4 text-white">Máy tại LIOA Cũ</th>
                     <th scope="col" className="p-4">Mua mới</th>
                     <th scope="col" className="p-4">Máy trôi nổi</th>
                   </tr>
@@ -168,7 +168,7 @@ export default async function LandingPage({ params }: Props) {
                   {compare.map(([label, ours, fresh, other]) => (
                     <tr key={label} className="border-b border-line last:border-0">
                       <th scope="row" className="p-4 font-semibold">{label}</th>
-                      <td className="bg-volt-50 p-4 font-semibold">{ours}</td>
+                      <td className="bg-action-50 p-4 font-semibold">{ours}</td>
                       <td className="p-4 text-body">{fresh}</td>
                       <td className="p-4 text-body">{other}</td>
                     </tr>
@@ -179,11 +179,11 @@ export default async function LandingPage({ params }: Props) {
           </section>
 
           <section className="flex flex-col gap-4 lg:gap-6">
-            <h2 className={heading}>4 bước nhận máy</h2>
-            <ol className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+            <SectionTitle eyebrow="Quy trình">4 bước nhận máy</SectionTitle>
+            <ol data-reveal="items" className="grid gap-3 md:grid-cols-2 lg:grid-cols-4 lg:gap-4">
               {steps.map(([title, text], i) => (
                 <li key={title} className="flex flex-col gap-2 rounded-[18px] border border-line bg-white p-5">
-                  <span className="flex size-9 items-center justify-center rounded-full bg-navy font-extrabold text-volt">{i + 1}</span>
+                  <span className="flex size-9 items-center justify-center rounded-full bg-action font-extrabold text-white">{i + 1}</span>
                   <b className="text-lg">{title}</b>
                   <span className="text-[15px] leading-6 text-body">{text}</span>
                 </li>
@@ -191,12 +191,12 @@ export default async function LandingPage({ params }: Props) {
             </ol>
           </section>
 
-          <section className="flex flex-col items-start gap-4 rounded-[20px] bg-action-700 p-6 text-white lg:flex-row lg:items-center lg:justify-between lg:p-10">
+          <section className="flex flex-col items-start gap-4 rounded-[20px] panel-brand p-6 text-white lg:flex-row lg:items-center lg:justify-between lg:p-10">
             <div className="flex flex-col gap-1">
               <h2 className="text-2xl font-extrabold lg:text-[32px] lg:leading-10">Cần máy gấp?</h2>
               <p>Gọi để hỏi máy còn hàng và thời gian giao.</p>
             </div>
-            <CallLink placement="landing_cta" className="btn h-14 bg-white text-lg text-action-700">
+            <CallLink placement="landing_cta" className="btn h-14 btn-white text-lg">
               <Icon name="phone" />
               {site.hotline.display}
             </CallLink>
@@ -204,7 +204,7 @@ export default async function LandingPage({ params }: Props) {
         </div>
       </main>
 
-      <footer className="bg-navy py-6 text-[13px] leading-[22px] text-navy-100 max-lg:pb-[110px]">
+      <footer className="bg-coal py-6 text-[13px] leading-[22px] text-coal-100 max-lg:pb-[110px]">
         <div className="container-page flex flex-wrap justify-between gap-3">
           <span>
             {site.legalName}

@@ -32,7 +32,7 @@ export function VideoPanel({ videos }: { videos: ProductVideo[] }) {
         <p className="text-[15px] leading-6 text-body">
           Nhắn Zalo, chúng tôi quay máy đang chạy tải thật, đọc rõ tem và số seri rồi gửi bạn.
         </p>
-        <ZaloLink placement="product_video" className="btn h-12 bg-zalo text-white">
+        <ZaloLink placement="product_video" className="btn h-12 btn-zalo">
           Xin video qua Zalo
         </ZaloLink>
       </div>
@@ -41,7 +41,7 @@ export function VideoPanel({ videos }: { videos: ProductVideo[] }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-white p-3 lg:p-4">
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-navy">
+      <div className="relative aspect-video overflow-hidden rounded-xl bg-coal">
         {current.src ? (
           <video
             key={current.src}

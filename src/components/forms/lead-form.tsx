@@ -29,7 +29,7 @@ export function LeadForm({
   capacityOptions = defaultCapacities,
   products = [],
   notePlaceholder,
-  submitClassName = "bg-action text-white",
+  submitClassName = "btn-primary",
   className = "grid gap-3",
 }: LeadFormProps) {
   const id = useId();

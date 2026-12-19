@@ -21,12 +21,12 @@ export function ProductBottomBar() {
         </span>
         <CallLink
           placement="product_bottom_bar"
-          className={`${button} flex-col gap-0! bg-action leading-5 text-white max-md:flex-[1.6]`}
+          className={`${button} flex-col gap-0! btn-primary leading-5 max-md:flex-[1.6]`}
         >
           Gọi đặt hàng
           <span className="text-xs font-semibold tabular-nums md:hidden">{formatVnd(variant.price)}</span>
         </CallLink>
-        <ZaloLink placement="product_bottom_bar" className={`${button} bg-zalo text-white max-md:flex-1`}>
+        <ZaloLink placement="product_bottom_bar" className={`${button} btn-zalo max-md:flex-1`}>
           Zalo
         </ZaloLink>
         {variant.stock !== 0 && (
@@ -36,7 +36,7 @@ export function ProductBottomBar() {
             condition={variant.condition}
             price={variant.price}
             ariaLabel="Thêm vào giỏ"
-            className={`${button} min-w-13 border-[1.5px] border-navy text-xs!`}
+            className={`${button} min-w-13 btn-outline text-xs!`}
           >
             <Icon name="cart" size={22} />
           </AddToCartButton>
@@ -80,10 +80,10 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
         </nav>
         <div className="ml-auto hidden items-center gap-3 lg:flex">
           <b className="text-xl font-extrabold text-action tabular-nums">{formatVnd(variant.price)}</b>
-          <CallLink placement="product_sticky" className="btn h-11 bg-action px-4! text-sm text-white">
+          <CallLink placement="product_sticky" className="btn h-11 btn-primary px-4! text-sm">
             Gọi đặt hàng
           </CallLink>
-          <ZaloLink placement="product_sticky" className="btn h-11 bg-zalo px-4! text-sm text-white">
+          <ZaloLink placement="product_sticky" className="btn h-11 btn-zalo px-4! text-sm">
             Zalo
           </ZaloLink>
         </div>

@@ -5,7 +5,7 @@ import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { shippingText, site, storeDirectionsUrl, warrantyText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
-import { formatShortVnd, formatVnd } from "@/lib/format";
+import { formatInputRange, formatKva, formatShortVnd, formatVnd } from "@/lib/format";
 import { AddToCartButton } from "./add-to-cart-button";
 import { Price } from "./price";
 import { useVariant } from "./variant-context";
@@ -16,11 +16,16 @@ export function BuyBox() {
   const maxQty = variant.stock ?? 99;
   const soldOut = variant.stock === 0;
   const safeQty = Math.min(qty, Math.max(1, maxQty));
+  const quick = [
+    { label: "Công suất", value: product.kva && formatKva(product.kva) },
+    { label: "Số pha", value: product.phase && `${product.phase} pha` },
+    { label: "Điện áp vào", value: formatInputRange(product.inputMin, product.inputMax) },
+  ].filter((q) => q.value);
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+    <div className="flex min-w-0 flex-col gap-4 lg:gap-5 lg:rounded-[24px] lg:border lg:border-line lg:bg-white lg:p-7 lg:shadow-card">
       <div className="flex flex-col gap-2">
-        <h1 className="text-[22px] leading-[30px] font-extrabold md:text-[28px] md:leading-9 lg:text-[32px] lg:leading-[42px]">
+        <h1 className="text-[22px] leading-[30px] font-extrabold md:text-[28px] md:leading-9 lg:text-[28px] lg:leading-[38px]">
           {product.headline}
         </h1>
         <div className="flex flex-wrap items-center gap-2.5 text-sm text-body">
@@ -37,11 +42,29 @@ export function BuyBox() {
         </div>
       </div>
 
-      <Price
-        price={variant.price}
-        compareAt={variant.compareAtPrice}
-        className="text-[28px] leading-9 lg:text-[34px] lg:leading-[42px]"
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-linear-to-r from-action-100 to-action-50 px-4 py-3 lg:px-5">
+        <Price
+          price={variant.price}
+          compareAt={variant.compareAtPrice}
+          className="text-[28px] leading-9 lg:text-[36px] lg:leading-[44px]"
+        />
+        {variant.compareAtPrice !== null && variant.compareAtPrice > variant.price && (
+          <span className="rounded-full bg-volt px-3 py-1 text-[13px] font-bold text-coal">
+            Tiết kiệm {formatShortVnd(variant.compareAtPrice - variant.price)}
+          </span>
+        )}
+      </div>
+
+      {quick.length > 0 && (
+        <dl className="grid grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-white py-3 text-center">
+          {quick.map((q) => (
+            <div key={q.label} className="flex flex-col gap-0.5 px-1">
+              <dt className="text-xs text-body">{q.label}</dt>
+              <dd className="text-[15px] font-extrabold lg:text-lg">{q.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div role="group" aria-label="Tình trạng máy" className="flex flex-col gap-2">
         <span className="text-sm font-bold">Tình trạng máy</span>
@@ -52,7 +75,7 @@ export function BuyBox() {
               type="button"
               aria-pressed={v.sku === variant.sku}
               onClick={() => select(v.condition)}
-              className="flex min-h-14 flex-col items-start justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-3 py-2 text-left aria-pressed:border-navy aria-pressed:shadow-[inset_0_0_0_1px_var(--color-navy)]"
+              className="flex min-h-14 flex-col items-start justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-3 py-2 text-left transition-colors hover:border-action aria-pressed:bg-action-50 aria-pressed:border-action aria-pressed:shadow-[inset_0_0_0_1px_var(--color-action)]"
             >
               <span className="text-sm font-bold">{conditions[v.condition].short}</span>
               <span className="text-[13px] text-body">{formatShortVnd(v.price)}</span>
@@ -64,11 +87,11 @@ export function BuyBox() {
 
       <div className="hidden flex-col gap-2.5 md:flex">
         <div className="grid grid-cols-2 gap-2.5">
-          <CallLink placement="product_buybox" className="btn h-14 bg-action text-white">
-            <Icon name="phone" size={18} />
+          <CallLink placement="product_buybox" className="btn sheen h-14 btn-primary">
+            <Icon name="phone" size={18} className="ring-phone shrink-0" />
             Gọi đặt hàng
           </CallLink>
-          <ZaloLink placement="product_buybox" className="btn h-14 flex-col gap-0! bg-zalo leading-5 text-white">
+          <ZaloLink placement="product_buybox" className="btn h-14 flex-col gap-0! btn-zalo leading-5">
             Chat Zalo
             <span className="text-xs font-medium">Xin video máy</span>
           </ZaloLink>
@@ -82,7 +105,7 @@ export function BuyBox() {
               condition={variant.condition}
               price={variant.price}
               qty={safeQty}
-              className="btn h-13 flex-1 border-[1.5px] border-navy bg-white"
+              className="btn h-13 flex-1 btn-outline"
             >
               Thêm vào giỏ
             </AddToCartButton>
@@ -90,7 +113,7 @@ export function BuyBox() {
         )}
       </div>
 
-      <ul className="flex flex-col gap-2 rounded-[14px] border border-line bg-white p-4 text-[15px] leading-6">
+      <ul className="flex flex-col gap-2 rounded-[14px] border border-line bg-white p-4 text-[15px] leading-6 lg:hidden">
         {["Chạy tải thực tế trước khi giao", warrantyText, shippingText].map((text) => (
           <li key={text} className="flex gap-2.5">
             <Icon name="check" size={18} strokeWidth={3} className="mt-[3px] shrink-0 text-success" />

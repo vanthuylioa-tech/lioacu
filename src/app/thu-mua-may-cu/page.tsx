@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LeadForm } from "@/components/forms/lead-form";
+import { TradeInArt } from "@/components/home/hero-art";
 import { SimplePage } from "@/components/layout/simple-page";
 import { ZaloLink } from "@/components/ui/contact-links";
 
@@ -11,18 +12,18 @@ export const metadata: Metadata = {
 
 export default function BuybackPage() {
   return (
-    <SimplePage title="Thu mua ổn áp cũ" href="/thu-mua-may-cu" intro="Bán lại máy cũ hoặc đổi sang máy công suất lớn hơn, giá thu trừ thẳng vào máy mới.">
+    <SimplePage art={<TradeInArt />} title="Thu mua ổn áp cũ" href="/thu-mua-may-cu" intro="Bán lại máy cũ hoặc đổi sang máy công suất lớn hơn, giá thu trừ thẳng vào máy mới.">
       <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-8">
-        <section className="flex flex-col items-start gap-4 rounded-[20px] bg-navy p-5 text-white lg:p-7">
-          <h2 className="text-xl font-bold">Nhanh nhất: gửi ảnh qua Zalo</h2>
-          <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] leading-6 text-navy-100">
+        <section className="flex flex-col items-start gap-4 rounded-[24px] border border-line bg-white p-5 shadow-card lg:p-8">
+          <h2 className="text-xl font-extrabold lg:text-2xl">Nhanh nhất: gửi ảnh qua Zalo</h2>
+          <ul className="flex list-disc flex-col gap-2.5 pl-5 text-[15px] leading-6 text-body marker:text-action">
             <li>Ảnh mặt trước và tem thông số (công suất, số seri)</li>
             <li>Máy còn chạy hay đã hỏng, dùng khoảng bao lâu</li>
             <li>Địa chỉ lấy máy, tầng mấy</li>
           </ul>
-          <ZaloLink placement="buyback" className="btn h-12 bg-zalo text-white">Gửi ảnh qua Zalo</ZaloLink>
+          <ZaloLink placement="buyback" className="btn h-12 btn-zalo">Gửi ảnh qua Zalo</ZaloLink>
         </section>
-        <div className="relative rounded-[20px] border border-line bg-white p-5 lg:p-7">
+        <div className="relative rounded-[24px] border border-line bg-white p-5 shadow-card lg:p-8">
           <LeadForm
             kind="thu-mua"
             fields={["name", "note"]}

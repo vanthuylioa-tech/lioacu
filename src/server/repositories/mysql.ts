@@ -2,7 +2,8 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import mysql, { type Pool, type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
-import { catalogProducts } from "@/content/catalog";
+import { catalogProducts, importedProducts } from "@/content/catalog";
+import { blocksToText } from "@/lib/content-text";
 import type {
   Banner,
   ConditionId,
@@ -21,7 +22,8 @@ import { StockConflictError, type MediaRecord, type Repositories } from "./types
  * Trên Hostinger, host là 127.0.0.1 (không dùng "localhost": có thể ra IPv6 và bị từ chối).
  *
  * Lần đầu kết nối, web tự chạy db/schema.sql (bỏ qua bảng đã có) và nạp src/content/catalog.json
- * nếu bảng sản phẩm còn trống. Sau đó mọi thay đổi sản phẩm làm ở trang quản trị.
+ * nếu bảng sản phẩm còn trống. Sau đó mọi thay đổi sản phẩm làm ở trang quản trị; riêng bài giới thiệu
+ * còn nguyên văn từ WordPress thì được thay bằng bản viết lại trong src/content/product-intros.json.
  */
 
 export function mysqlConfigured() {
@@ -85,6 +87,7 @@ async function migrate() {
     try {
       const [rows] = await conn.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
       if (Number(rows[0].n) === 0) await seed(conn, catalogProducts);
+      else await refreshIntros(conn);
     } finally {
       await conn.query("SELECT RELEASE_LOCK('lioa_seed')");
     }
@@ -94,6 +97,25 @@ async function migrate() {
 }
 
 const json = (value: unknown) => JSON.stringify(value);
+
+/** Thay bài giới thiệu cũ bằng bản viết lại. Bài đã sửa trong quản trị khác bản nhập nên được giữ nguyên. */
+async function refreshIntros(conn: PoolConnection) {
+  const [rows] = await conn.query<RowDataPacket[]>("SELECT id, slug, description, body FROM products");
+  const bySlug = new Map(rows.map((r) => [r.slug as string, r]));
+  for (const [i, old] of importedProducts.entries()) {
+    const next = catalogProducts[i];
+    const row = bySlug.get(old.slug);
+    if (next === old || !row) continue;
+    const untouched =
+      row.description === old.description && blocksToText(parseJson(row.body)) === blocksToText(old.body);
+    if (!untouched) continue;
+    await conn.execute("UPDATE products SET description = ?, body = ? WHERE id = ?", [
+      next.description,
+      json(next.body),
+      row.id,
+    ]);
+  }
+}
 
 export async function seed(conn: PoolConnection, products: Product[]) {
   await conn.beginTransaction();

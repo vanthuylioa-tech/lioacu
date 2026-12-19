@@ -35,7 +35,7 @@ export function ActionForm({
         <button
           type="submit"
           disabled={pending}
-          className={`h-9 rounded-lg px-3.5 text-sm font-bold text-white disabled:opacity-60 ${danger ? "bg-action" : "bg-navy"}`}
+          className={`h-9 rounded-lg px-3.5 text-sm font-bold text-white disabled:opacity-60 ${danger ? "bg-action" : "bg-coal"}`}
         >
           {pending ? "Đang lưu…" : submitLabel}
         </button>

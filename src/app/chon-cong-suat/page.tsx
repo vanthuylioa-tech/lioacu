@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CapacityCalculator } from "@/components/forms/capacity-calculator";
+import { StabilizerArt } from "@/components/home/hero-art";
 import { SimplePage } from "@/components/layout/simple-page";
 import { getCategoryListing } from "@/server/catalog";
 
@@ -17,6 +18,7 @@ export default async function CapacityPage() {
     <SimplePage
       title="Chọn công suất ổn áp"
       href="/chon-cong-suat"
+      art={<StabilizerArt />}
       intro="Công suất ghi là mức tham khảo. Công thức: tải thường × 1,5, thiết bị có động cơ × 2. Với nhà xưởng 3 pha, hãy nhờ kỹ thuật viên khảo sát."
     >
       <CapacityCalculator availableKva={available} />

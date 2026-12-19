@@ -14,12 +14,12 @@ const beVietnam = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Ổn áp LIOA chính hãng, giá thanh lý | LIOA Nhật Linh", template: "%s | LIOA Nhật Linh" },
+  title: { default: "Ổn áp LIOA chính hãng, giá thanh lý | LIOA Cũ", template: "%s | LIOA Cũ" },
   description: site.description,
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#0a2540" };
+export const viewport: Viewport = { themeColor: "#c8201a" };
 
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 

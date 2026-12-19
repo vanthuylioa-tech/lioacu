@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
 import { ContactBar } from "./contact-bar";
 import { Footer } from "./footer";
 import { Header, type MobileHeader } from "./header";
@@ -19,6 +20,7 @@ export function ShopShell({
       {children}
       <Footer />
       {bottomBar}
+      <RevealOnScroll />
     </>
   );
 }

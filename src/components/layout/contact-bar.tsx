@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
+import { Icon } from "@/components/ui/icons";
 import { site } from "@/content/site";
 
 export function BottomBar({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -19,15 +20,16 @@ export function ContactBar({ quoteHref = "/bao-gia" }: { quoteHref?: string }) {
   return (
     <BottomBar>
       <div className="grid grid-cols-3 gap-2 md:gap-2.5">
-        <CallLink placement="bottom_bar" className={`${button} bg-action text-white`}>
+        <CallLink placement="bottom_bar" className={`${button} btn-primary`}>
+          <Icon name="phone" size={18} className="ring-phone shrink-0" />
           <span className="md:hidden">Gọi ngay</span>
           <span className="hidden md:inline">Gọi {site.hotline.display}</span>
         </CallLink>
-        <ZaloLink placement="bottom_bar" className={`${button} bg-zalo text-white`}>
+        <ZaloLink placement="bottom_bar" className={`${button} btn-zalo`}>
           <span className="md:hidden">Zalo</span>
           <span className="max-md:hidden">Chat Zalo</span>
         </ZaloLink>
-        <Link href={quoteHref} className={`${button} bg-volt text-navy`}>
+        <Link href={quoteHref} className={`${button} btn-volt`}>
           <span className="max-md:hidden">Nhận báo giá</span>
           <span className="md:hidden">Báo giá</span>
         </Link>

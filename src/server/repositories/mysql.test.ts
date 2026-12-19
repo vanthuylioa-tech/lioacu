@@ -5,7 +5,7 @@
  */
 import mysql from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { catalogProducts } from "@/content/catalog";
+import { catalogProducts, importedProducts } from "@/content/catalog";
 import type { Order } from "@/lib/types";
 import { StockConflictError } from "./types";
 
@@ -45,6 +45,21 @@ describe.skipIf(!url)("MySQL", async () => {
     const products = await repo.mysqlRepositories.catalog.listProducts();
     expect(products).toHaveLength(catalogProducts.length);
     expect(products).toEqual(catalogProducts);
+  });
+
+  it("thay bài giới thiệu WordPress cũ bằng bản viết lại, giữ bài đã sửa trong quản trị", async () => {
+    const [untouched, edited] = importedProducts;
+    const conn = await mysql.createConnection({ uri: url });
+    const setOld = (description: string, p: typeof untouched) =>
+      conn.execute("UPDATE products SET description = ?, body = ? WHERE slug = ?", [description, JSON.stringify(p.body), p.slug]);
+    await setOld(untouched.description, untouched);
+    await setOld("Chủ shop tự viết", edited);
+    await conn.end();
+
+    await repo.closePool(); // lần đọc sau coi như web vừa khởi động lại
+    const { catalog } = repo.mysqlRepositories;
+    expect(await catalog.getProduct(untouched.slug)).toEqual(catalogProducts[0]);
+    expect(await catalog.getProduct(edited.slug)).toMatchObject({ description: "Chủ shop tự viết", body: edited.body });
   });
 
   it("đặt hàng trừ tồn kho; không đủ hàng thì không lưu gì", async () => {

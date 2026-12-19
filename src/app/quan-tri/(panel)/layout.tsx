@@ -18,7 +18,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <nav className="mx-auto flex max-w-[1280px] items-center gap-1 overflow-x-auto px-4 py-2 text-sm font-semibold">
-          <b className="mr-3 whitespace-nowrap text-navy">LIOA · Quản trị</b>
+          <b className="mr-3 whitespace-nowrap text-coal">LIOA · Quản trị</b>
           {NAV.map(([href, label]) => (
             <Link key={href} href={href} className="rounded-lg px-3 py-2 whitespace-nowrap hover:bg-mist">
               {label}

@@ -14,8 +14,9 @@ import { VideoPanel } from "@/components/product/video-panel";
 import { Viewer3D } from "@/components/product/viewer-3d";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { FaqList } from "@/components/ui/faq-list";
-import { Icon } from "@/components/ui/icons";
+import { Icon, type IconName } from "@/components/ui/icons";
 import { JsonLd } from "@/components/ui/json-ld";
+import { SectionTitle } from "@/components/ui/section-title";
 import { getCategory } from "@/content/categories";
 import { onePhaseFaq, threePhaseFaq } from "@/content/faq";
 import { shippingText, site, warrantyText } from "@/content/site";
@@ -56,6 +57,12 @@ const sections = [
   { id: "hoi-dap", label: "Hỏi đáp" },
 ];
 
+const promises: { icon: IconName; text: string }[] = [
+  { icon: "bolt", text: "Chạy tải thực tế trước khi giao" },
+  { icon: "shield", text: warrantyText },
+  { icon: "truck", text: shippingText },
+];
+
 export default async function ProductPage({ params }: Props) {
   const product = await loadProduct((await params).slug);
   if (!product || product.variants.length === 0) notFound();
@@ -73,7 +80,6 @@ export default async function ProductPage({ params }: Props) {
     ["Thương hiệu", product.brand],
     ["Mã máy", product.model],
   ].filter((row): row is [string, string] => !!row[1]);
-  const heading = "text-[22px] leading-[30px] font-bold lg:text-[28px] lg:leading-9";
 
   return (
     <VariantProvider product={product}>
@@ -88,7 +94,19 @@ export default async function ProductPage({ params }: Props) {
               ]}
             />
             <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
-              <Gallery />
+              <div className="flex min-w-0 flex-col gap-4">
+                <Gallery />
+                <ul className="hidden grid-cols-3 gap-3 lg:grid">
+                  {promises.map((p) => (
+                    <li key={p.text} className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-white p-4 text-center text-sm leading-5 font-semibold">
+                      <span className="flex size-11 items-center justify-center rounded-full bg-action-50 text-action">
+                        <Icon name={p.icon} size={22} />
+                      </span>
+                      {p.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <BuyBox />
             </div>
             <div className="grid gap-4 lg:mt-4 lg:grid-cols-2 lg:gap-6">
@@ -102,12 +120,12 @@ export default async function ProductPage({ params }: Props) {
           <div className="container-page flex flex-col gap-10 py-8 lg:gap-14 lg:py-12">
             <section id="thong-so" className="grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:gap-8">
               <div className="flex flex-col gap-4">
-                <h2 className={heading}>Thông số kỹ thuật</h2>
-                <dl className="overflow-hidden rounded-[18px] border border-line bg-white">
+                <SectionTitle eyebrow="Chi tiết máy">Thông số kỹ thuật</SectionTitle>
+                <dl className="overflow-hidden rounded-[20px] border border-line bg-white">
                   {specs.map(([label, value]) => (
                     <div
                       key={label}
-                      className="grid min-h-12 grid-cols-[130px_1fr] items-center gap-3 border-b border-line px-4 py-2.5 text-[15px] last:border-0 lg:grid-cols-[200px_1fr] lg:px-5"
+                      className="grid min-h-12 grid-cols-[130px_1fr] items-center gap-3 px-4 py-2.5 text-[15px] odd:bg-mist lg:grid-cols-[200px_1fr] lg:px-5"
                     >
                       <dt className="text-body">{label}</dt>
                       <dd className="font-semibold">{value}</dd>
@@ -118,8 +136,8 @@ export default async function ProductPage({ params }: Props) {
               <div className="flex flex-col gap-4">
                 {product.suitableFor.length > 0 && (
                   <>
-                    <h2 className={heading}>Phù hợp cho</h2>
-                    <ul className="flex flex-col gap-3 rounded-[18px] border border-line bg-white p-5 text-[15px]">
+                    <SectionTitle eyebrow="Dùng ở đâu">Phù hợp cho</SectionTitle>
+                    <ul className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-5 text-[15px]">
                       {product.suitableFor.map((text) => (
                         <li key={text} className="flex gap-2.5">
                           <Icon name="check" size={20} strokeWidth={3} className="text-success" />
@@ -132,36 +150,40 @@ export default async function ProductPage({ params }: Props) {
                 {product.description && (
                   <p className="text-[15px] leading-[26px] text-body lg:text-base">{product.description}</p>
                 )}
-                <Link href="/chon-cong-suat" className="text-[15px] font-bold text-link underline">
-                  Chưa chắc công suất? Tính thử tại đây
+                <Link href="/chon-cong-suat" className="btn btn-volt h-12 self-start">
+                  Chưa chắc công suất? Tính thử
                 </Link>
               </div>
             </section>
 
             {product.body.length > 0 && (
               <section id="gioi-thieu" className="flex flex-col gap-4">
-                <h2 className={heading}>Giới thiệu sản phẩm</h2>
+                <SectionTitle eyebrow="Bài viết">Giới thiệu sản phẩm</SectionTitle>
                 <ProductBody blocks={product.body} />
               </section>
             )}
 
             <section id="kiem-dinh" className="flex flex-col gap-4">
-              <h2 className={heading}>Phiếu kiểm định</h2>
+              <SectionTitle eyebrow="Đã kiểm tra">Phiếu kiểm định</SectionTitle>
               <Inspection />
             </section>
 
             <section id="bao-hanh" className="flex flex-col gap-4">
-              <h2 className={heading}>Bảo hành &amp; đổi trả</h2>
-              <div className="grid gap-3 md:grid-cols-3">
-                {[
-                  [warrantyText, "Mang máy tới một trong 3 cửa hàng, hoặc gọi để được hướng dẫn."],
+              <SectionTitle eyebrow="Yên tâm mua">Bảo hành &amp; đổi trả</SectionTitle>
+              <div data-reveal="items" className="grid gap-3 md:grid-cols-3 lg:gap-4">
+                {([
+                  ["shield", warrantyText, "Mang máy tới một trong 3 cửa hàng, hoặc gọi để được hướng dẫn."],
                   [
+                    "rotate",
                     site.exchangeDays ? `Đổi máy trong ${site.exchangeDays} ngày` : "Hỗ trợ đổi máy khi lỗi kỹ thuật",
                     "Áp dụng khi lỗi do máy, không do đấu sai điện hoặc quá tải.",
                   ],
-                  [shippingText, "Kỹ thuật viên đấu nối, đo điện áp ra trước khi bàn giao."],
-                ].map(([title, text]) => (
-                  <div key={title} className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-white p-5">
+                  ["truck", shippingText, "Kỹ thuật viên đấu nối, đo điện áp ra trước khi bàn giao."],
+                ] satisfies [IconName, string, string][]).map(([icon, title, text]) => (
+                  <div key={title} className="flex flex-col gap-1.5 rounded-[20px] border border-line bg-white p-5 transition duration-300 hover:-translate-y-1 hover:shadow-card lg:p-6">
+                    <span className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-[#ee4a3c] to-action-700 text-white">
+                      <Icon name={icon} size={24} />
+                    </span>
                     <b className="text-[17px] leading-6">{title}</b>
                     <span className="text-[15px] leading-6 text-body">{text}</span>
                   </div>
@@ -170,14 +192,14 @@ export default async function ProductPage({ params }: Props) {
             </section>
 
             <section id="hoi-dap" className="flex flex-col gap-4">
-              <h2 className={heading}>Hỏi đáp</h2>
+              <SectionTitle eyebrow="Giải đáp">Hỏi đáp</SectionTitle>
               <FaqList items={product.phase === 3 ? threePhaseFaq : onePhaseFaq} />
             </section>
 
             {related.length > 0 && (
               <section className="flex flex-col gap-4">
-                <h2 className={heading}>Máy tương tự</h2>
-                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+                <SectionTitle eyebrow="Xem thêm">Máy tương tự</SectionTitle>
+                <div data-reveal="items" className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
                   {related.map((item) => (
                     <ProductCard key={item.sku} item={item} layout="compact" />
                   ))}

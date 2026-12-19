@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CallLink } from "@/components/ui/contact-links";
+import { Icon } from "@/components/ui/icons";
 import { discountPercent } from "@/lib/format";
 import type { ListingItem } from "@/lib/types";
 import { AddToCartButton } from "./add-to-cart-button";
@@ -30,10 +31,10 @@ export function ProductCard({
 
   return (
     <article
-      className={`relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-card md:rounded-[18px] ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-action/40 hover:shadow-card md:rounded-[18px] ${className}`}
     >
       <div
-        className={`relative ${layout === "featured" ? "aspect-square" : "aspect-square md:aspect-[4/3]"}`}
+        className={`relative overflow-hidden [&>img]:transition-transform [&>img]:duration-500 group-hover:[&>img]:scale-105 ${layout === "featured" ? "aspect-square" : "aspect-square md:aspect-[4/3]"}`}
       >
         <ProductPhoto image={item.image} sizes="(min-width: 1024px) 290px, (min-width: 768px) 33vw, 50vw" />
         <div className="absolute top-2 left-2 flex flex-wrap gap-1 md:top-2.5 md:left-2.5 lg:top-3 lg:left-3">
@@ -42,7 +43,7 @@ export function ProductCard({
               -{discount}%
             </span>
           )}
-          <ConditionBadge condition={item.condition} />
+          <ConditionBadge condition={item.condition} className="shadow-sm" />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-2.5 md:gap-2 md:p-3 lg:p-4">
@@ -77,8 +78,9 @@ export function ProductCard({
           <div className="relative z-10 flex gap-1.5 lg:gap-2">
             <CallLink
               placement="product_card"
-              className="btn h-11 flex-1 rounded-[10px]! bg-action px-2! text-[13px] text-white md:text-sm"
+              className="btn h-11 flex-1 rounded-[10px]! btn-primary gap-1.5! px-2! text-[13px] whitespace-nowrap md:text-sm"
             >
+              <Icon name="phone" size={16} className="shrink-0" />
               {layout === "featured" ? "Gọi đặt hàng" : "Gọi đặt"}
             </CallLink>
             {layout === "catalog" &&
@@ -92,7 +94,7 @@ export function ProductCard({
                   name={item.name}
                   condition={item.condition}
                   price={item.price}
-                  className="btn hidden h-11 flex-1 rounded-[10px]! border-[1.5px] border-navy px-1! text-sm whitespace-nowrap md:inline-flex"
+                  className="btn hidden h-11 flex-1 rounded-[10px]! btn-outline px-1! text-sm whitespace-nowrap md:inline-flex"
                 >
                   Thêm giỏ
                 </AddToCartButton>

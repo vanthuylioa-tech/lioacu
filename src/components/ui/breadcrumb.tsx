@@ -8,16 +8,16 @@ export interface Crumb {
   href: string;
 }
 
-export function Breadcrumb({ items, className = "" }: { items: Crumb[]; className?: string }) {
+export function Breadcrumb({ items, className = "", onDark = false }: { items: Crumb[]; className?: string; onDark?: boolean }) {
   const all = [{ name: "Trang chủ", href: "/" }, ...items];
   return (
     <>
-      <nav aria-label="Breadcrumb" className={`text-xs text-body md:text-[13px] lg:text-sm ${className}`}>
+      <nav aria-label="Breadcrumb" className={`text-xs ${onDark ? "text-white/85" : "text-body"} md:text-[13px] lg:text-sm ${className}`}>
         {all.map((item, i) => (
           <Fragment key={item.href}>
             {i > 0 && " › "}
             {i < all.length - 1 ? (
-              <Link href={item.href} className="text-link underline hover:text-link-800">
+              <Link href={item.href} className={onDark ? "text-white underline" : "text-link underline hover:text-link-800"}>
                 {item.name}
               </Link>
             ) : (

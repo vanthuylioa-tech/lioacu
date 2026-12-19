@@ -12,7 +12,7 @@ export function HoldButton({ sku, name }: { sku: string; name: string }) {
         form?.scrollIntoView();
         form?.querySelector<HTMLInputElement>("input[name=phone]")?.focus({ preventScroll: true });
       }}
-      className="btn relative z-10 h-11 w-full rounded-[10px]! bg-volt px-2! text-sm text-navy"
+      className="btn relative z-10 h-11 w-full rounded-[10px]! btn-volt px-2! text-sm"
     >
       Giữ máy này
     </button>
