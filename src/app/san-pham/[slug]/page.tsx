@@ -25,7 +25,6 @@ import { machineOf } from "@/lib/machine/look";
 import { hasRealVideo, stillOf, videosOf } from "@/lib/product-media";
 import { productSchema, videoSchemas } from "@/lib/structured-data";
 import { getProduct, getRelated } from "@/server/catalog";
-import { db } from "@/server/repositories";
 
 export const revalidate = 600;
 
@@ -35,8 +34,12 @@ interface Props {
 
 const loadProduct = cache(getProduct);
 
-export async function generateStaticParams() {
-  return (await db.catalog.listProducts()).map(({ slug }) => ({ slug }));
+/**
+ * Không dựng sẵn lúc build: máy build không nối được MySQL, dựng sẵn thì lấy catalog.json (cũ, không có hồ sơ 3D)
+ * và giữ tới 10 phút sau mỗi lần deploy. Mỗi trang dựng lần đầu khi có người mở, đọc từ MySQL, rồi giữ theo `revalidate`.
+ */
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
