@@ -64,7 +64,7 @@ export const orderSchema = z
   });
 
 export const quoteSchema = z.object({
-  kind: z.enum(["bao-gia", "goi-lai", "thu-mua"]),
+  kind: z.enum(["bao-gia", "goi-lai", "thu-mua", "sua-chua"]),
   phone,
   name: optionalText(100),
   phase: optionalText(20),

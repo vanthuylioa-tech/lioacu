@@ -158,7 +158,7 @@ export interface StoredQuote extends QuoteRequest {
 export interface QuoteRequest {
   id: string;
   createdAt: string;
-  kind: "bao-gia" | "goi-lai" | "thu-mua";
+  kind: "bao-gia" | "goi-lai" | "thu-mua" | "sua-chua";
   phone: string;
   name: string | null;
   phase: string | null;

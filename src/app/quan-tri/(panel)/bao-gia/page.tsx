@@ -7,7 +7,7 @@ import { cell, vnTime } from "../../format";
 export const metadata = { title: "Báo giá" };
 
 const STATUS: Record<QuoteStatus, string> = { moi: "Mới", "da-goi": "Đã gọi", chot: "Chốt đơn", bo: "Bỏ" };
-const KIND = { "bao-gia": "Báo giá", "goi-lai": "Gọi lại", "thu-mua": "Thu mua" } as const;
+const KIND = { "bao-gia": "Báo giá", "goi-lai": "Gọi lại", "thu-mua": "Thu mua", "sua-chua": "Sửa chữa" } as const;
 
 export default async function QuotesPage() {
   const quotes = await db.admin.listQuotes(300);

@@ -83,6 +83,7 @@ async function migrate() {
   const conn = await pool().getConnection();
   try {
     for (const statement of await schemaStatements()) await conn.query(statement);
+    await widenQuoteKinds(conn);
     // Khoá để hai tiến trình khởi động cùng lúc không nạp trùng
     await conn.query("SELECT GET_LOCK('lioa_seed', 30)");
     try {
@@ -99,6 +100,18 @@ async function migrate() {
 }
 
 const json = (value: unknown) => JSON.stringify(value);
+
+/** Bảng tạo trước khi có yêu cầu sửa chữa: CREATE TABLE IF NOT EXISTS không sửa cột cũ nên phải mở rộng ENUM */
+async function widenQuoteKinds(conn: PoolConnection) {
+  const [rows] = await conn.query<RowDataPacket[]>(
+    `SELECT COLUMN_TYPE AS type FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'quote_requests' AND COLUMN_NAME = 'kind'`,
+  );
+  if (rows.length === 0 || String(rows[0].type).includes("'sua-chua'")) return;
+  await conn.query(
+    "ALTER TABLE quote_requests MODIFY kind ENUM('bao-gia','goi-lai','thu-mua','sua-chua') NOT NULL",
+  );
+}
 
 /** Ẩn sản phẩm đã bỏ: link của chúng chuyển hướng sang trang khác nên không được hiện trong danh sách */
 async function hideOldProducts(conn: PoolConnection) {

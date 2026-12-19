@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products.map((p) => `/san-pham/${p.slug}`),
     "/cua-hang",
     "/chon-cong-suat",
+    "/sua-chua-on-ap",
     "/thu-mua-may-cu",
     "/bao-gia",
     ...policies.map((p) => `/chinh-sach/${p.slug}`),

@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS order_items (
 
 CREATE TABLE IF NOT EXISTS quote_requests (
   id          CHAR(36) NOT NULL PRIMARY KEY,
-  kind        ENUM('bao-gia','goi-lai','thu-mua') NOT NULL,
+  kind        ENUM('bao-gia','goi-lai','thu-mua','sua-chua') NOT NULL,
   status      ENUM('moi','da-goi','chot','bo') NOT NULL DEFAULT 'moi',
   phone       VARCHAR(15)   NOT NULL,
   name        VARCHAR(100)  NULL,

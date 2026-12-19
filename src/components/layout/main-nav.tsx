@@ -8,6 +8,7 @@ import { categoryIcons } from "@/content/navigation";
 
 const tools = [
   { href: "/chon-cong-suat", label: "Chọn công suất" },
+  { href: "/sua-chua-on-ap", label: "Sửa chữa" },
   { href: "/cua-hang", label: "Cửa hàng" },
 ];
 

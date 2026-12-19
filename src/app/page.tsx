@@ -4,6 +4,7 @@ import { LeadForm } from "@/components/forms/lead-form";
 import { Finder } from "@/components/home/finder";
 import { ClearanceArt, StabilizerArt, TradeInArt } from "@/components/home/hero-art";
 import { BannerSlide, Slide } from "@/components/home/hero-slides";
+import { IconArt } from "@/components/layout/page-hero";
 import { FactoryArt, HouseArt, ShopArt } from "@/components/home/need-art";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FlashSale } from "@/components/home/flash-sale";
@@ -155,6 +156,22 @@ export default async function HomePage() {
                   </Link>
                   <ZaloLink placement="hero-trade-in" className="btn h-13 btn-zalo">
                     Gửi ảnh qua Zalo
+                  </ZaloLink>
+                </div>
+              </Slide>
+              <Slide art={<IconArt name="wrench" />} tag="Sửa chữa ổn áp">
+                <p className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
+                  Ổn áp hỏng? <span className="text-volt">Báo giá trước khi sửa</span>
+                </p>
+                <p className="max-w-[540px] text-[15px] leading-6 text-white/85 md:text-lg md:leading-7">
+                  Sửa ổn áp LIOA, Standa 1 pha và 3 pha. Gửi video lỗi qua Zalo, chạy tải thử trước khi trả máy.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/sua-chua-on-ap" className="btn h-13 btn-volt">
+                    Xem dịch vụ sửa chữa →
+                  </Link>
+                  <ZaloLink placement="hero-repair" className="btn h-13 btn-zalo">
+                    Gửi video qua Zalo
                   </ZaloLink>
                 </div>
               </Slide>

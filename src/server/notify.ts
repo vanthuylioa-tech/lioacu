@@ -17,7 +17,7 @@ import type { Order, QuoteRequest } from "@/lib/types";
  */
 
 const STORE_NAMES = Object.fromEntries(site.stores.map((s) => [s.id, s.name]));
-const QUOTE_KINDS = { "bao-gia": "Báo giá", "goi-lai": "Gọi lại", "thu-mua": "Thu mua máy cũ" } as const;
+const QUOTE_KINDS = { "bao-gia": "Báo giá", "goi-lai": "Gọi lại", "thu-mua": "Thu mua máy cũ", "sua-chua": "Sửa chữa ổn áp" } as const;
 
 export function orderMessage(order: Order) {
   const c = order.customer;

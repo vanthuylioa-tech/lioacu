@@ -28,7 +28,7 @@ export const site = {
   legalName: "Công ty TNHH Thương mại và Sản xuất Nhật Linh",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://lioacu.com").replace(/\/$/, ""),
   description:
-    "Ổn áp, biến áp LIOA mới tồn kho, siêu lướt và đã qua sử dụng. Kiểm tra tải trước khi giao, xem máy tại 3 cửa hàng Hà Nội.",
+    "Ổn áp, biến áp LIOA mới tồn kho, siêu lướt và đã qua sử dụng. Kiểm tra tải trước khi giao, giao hàng toàn quốc, nhận sửa ổn áp tại 3 cửa hàng Hà Nội.",
 
   hotline: { display: "0988 230 699", tel: "+84988230699" },
   hotline2: { display: "0943 330 240", tel: "+84943330240" },
@@ -99,4 +99,4 @@ export const warrantyText = site.warrantyMonths
 
 export const shippingText = site.innerCityShipping
   ? `Giao & lắp đặt nội thành Hà Nội: ${site.innerCityShipping}`
-  : "Giao & lắp đặt tận nơi, báo phí trước khi giao";
+  : "Giao hàng toàn quốc, báo phí trước khi giao";
