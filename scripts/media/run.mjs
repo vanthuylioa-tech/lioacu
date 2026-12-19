@@ -2,6 +2,8 @@
  * npm run media                 làm ảnh 3D và video cho sản phẩm còn thiếu
  * npm run media -- --force      làm lại tất cả
  * npm run media -- <slug> …     làm lại vài sản phẩm
+ * npm run media -- --api <slug> …  máy thêm từ nhóm Telegram (có trong MySQL, không có trong catalog.json):
+ *                               lấy dữ liệu qua API của web, cần CONTENT_API_URL và CONTENT_API_KEY trong .env.local
  *
  * Cần Chrome (đặt CHROME_PATH nếu cài chỗ khác). Kết quả: public/3d, public/videos, src/content/product-media.json.
  */
@@ -15,15 +17,42 @@ const catalog = JSON.parse(fs.readFileSync(path.join(root, "src/content/catalog.
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : {};
 const args = process.argv.slice(2);
 const force = args.includes("--force");
+const fromApi = args.includes("--api");
 const only = args.filter((a) => !a.startsWith("--"));
-const unknown = only.filter((slug) => !catalog.some((p) => p.slug === slug));
-if (unknown.length) throw new Error(`Không có sản phẩm: ${unknown.join(", ")}`);
-const todo = catalog.filter((p) => (only.length ? only.includes(p.slug) : force || !manifest[p.slug]));
+
+/** Sản phẩm thêm qua API (kể cả đang ẩn), đọc từ web thật */
+async function apiProducts(slugs) {
+  if (!slugs.length) throw new Error("Thiếu slug: npm run media -- --api <slug>");
+  if (!process.env.CONTENT_API_URL || !process.env.CONTENT_API_KEY) {
+    throw new Error("Thiếu CONTENT_API_URL hoặc CONTENT_API_KEY trong .env.local");
+  }
+  return Promise.all(
+    slugs.map(async (slug) => {
+      const res = await fetch(`${process.env.CONTENT_API_URL}/api/content/products/${slug}`, {
+        headers: { Authorization: `Bearer ${process.env.CONTENT_API_KEY}` },
+      });
+      const body = await res.json().catch(() => null);
+      if (!body?.ok) throw new Error(`${slug}: ${body?.error ?? `HTTP ${res.status}`}`);
+      return body.data;
+    }),
+  );
+}
+
+let todo;
+if (fromApi) {
+  todo = await apiProducts(only);
+} else {
+  const unknown = only.filter((slug) => !catalog.some((p) => p.slug === slug));
+  if (unknown.length) throw new Error(`Không có sản phẩm: ${unknown.join(", ")} (máy từ Telegram thì thêm --api)`);
+  todo = catalog.filter((p) => (only.length ? only.includes(p.slug) : force || !manifest[p.slug]));
+}
 
 for (const dir of ["3d", "videos"]) fs.mkdirSync(path.join(root, "public", dir), { recursive: true });
 const saveTo = (dir) => (name, data) => fs.writeFileSync(path.join(root, "public", dir, path.basename(name)), data);
 const writeManifest = () => {
-  const lines = catalog.filter((p) => manifest[p.slug]).map((p) => `  ${JSON.stringify(p.slug)}: ${JSON.stringify(manifest[p.slug])}`);
+  // Máy trong catalog.json theo thứ tự cũ, sau đó máy thêm từ Telegram
+  const slugs = [...new Set([...catalog.map((p) => p.slug), ...Object.keys(manifest)])].filter((s) => manifest[s]);
+  const lines = slugs.map((s) => `  ${JSON.stringify(s)}: ${JSON.stringify(manifest[s])}`);
   fs.writeFileSync(manifestPath, `{\n${lines.join(",\n")}\n}\n`);
 };
 

@@ -190,3 +190,28 @@ export interface Banner {
   active: boolean;
   sortOrder: number;
 }
+
+export type InboxStatus = "moi" | "da-viet" | "bo";
+
+/** Một tin trong nhóm Telegram: chữ hoặc một ảnh/video (album gửi mỗi ảnh thành một tin) */
+export interface InboxItem {
+  messageId: number;
+  /** Album Telegram: các ảnh gửi cùng lúc có chung mã này */
+  mediaGroupId: string | null;
+  text: string | null;
+  media: { kind: "image" | "video"; src: string } | null;
+}
+
+/** Một máy kỹ thuật viên đăng vào nhóm Telegram "viết bài", chờ viết thành bài sản phẩm */
+export interface InboxPost {
+  id: number;
+  chatId: string;
+  authorId: string;
+  authorName: string;
+  items: InboxItem[];
+  status: InboxStatus;
+  /** Sản phẩm đã viết từ tin này */
+  productSlug: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

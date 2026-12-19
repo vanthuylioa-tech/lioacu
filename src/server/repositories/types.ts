@@ -2,6 +2,9 @@ import type {
   Banner,
   ContentBlock,
   Coupon,
+  InboxItem,
+  InboxPost,
+  InboxStatus,
   Order,
   OrderStatus,
   Product,
@@ -98,6 +101,23 @@ export interface AdminRepository {
   /** id null = thêm mới */
   saveBanner(banner: Omit<Banner, "id"> & { id: number | null }): Promise<void>;
   deleteBanner(id: number): Promise<void>;
+  /** Thêm sản phẩm mới (thường là ẩn để duyệt trước). Trùng slug hoặc SKU thì báo lỗi. */
+  createProduct(product: Product, published: boolean): Promise<void>;
+}
+
+/** Hộp thư nhóm Telegram "viết bài" */
+export interface InboxRepository {
+  /** Tin mới nhất trước */
+  list(status?: InboxStatus, limit?: number): Promise<InboxPost[]>;
+  get(id: number): Promise<InboxPost | null>;
+  /** Tin có ảnh thuộc album này (album gửi trong vài giây nên chỉ tìm trong ngày) */
+  findByMediaGroup(chatId: string, mediaGroupId: string): Promise<InboxPost | null>;
+  findByMessage(chatId: string, messageId: number): Promise<InboxPost | null>;
+  /** Tin chưa viết bài gần nhất của một người, cập nhật sau mốc `since` */
+  findRecentByAuthor(chatId: string, authorId: string, since: string): Promise<InboxPost | null>;
+  create(post: Omit<InboxPost, "id">): Promise<InboxPost>;
+  saveItems(id: number, items: InboxItem[], updatedAt: string): Promise<void>;
+  setStatus(id: number, status: InboxStatus, productSlug?: string | null): Promise<void>;
 }
 
 export interface Repositories {
@@ -107,6 +127,7 @@ export interface Repositories {
   coupons: CouponRepository;
   banners: BannerRepository;
   admin: AdminRepository;
+  inbox: InboxRepository;
 }
 
 /** Có máy trong giỏ vừa hết hàng hoặc không đủ số lượng lúc lưu đơn */

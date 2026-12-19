@@ -168,3 +168,20 @@ CREATE TABLE IF NOT EXISTS quote_requests (
   created_at  DATETIME NOT NULL,
   KEY ix_quotes_status (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Nhóm Telegram "viết bài": mỗi dòng là một máy kỹ thuật viên đăng (ảnh, video, ghi chú),
+-- chờ Claude viết thành bài sản phẩm. Ảnh, video đã tải về MEDIA_DIR; items giữ đường dẫn /media/...
+CREATE TABLE IF NOT EXISTS telegram_posts (
+  id             INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  chat_id        VARCHAR(32)  NOT NULL,
+  author_id      VARCHAR(32)  NOT NULL,
+  author_name    VARCHAR(120) NOT NULL,
+  items          JSON NOT NULL COMMENT 'mảng {messageId, mediaGroupId, text, media: {kind, src} | null}',
+  message_ids    JSON NOT NULL COMMENT 'mảng message_id, để tìm tin khi trả lời hoặc sửa',
+  status         ENUM('moi','da-viet','bo') NOT NULL DEFAULT 'moi',
+  product_slug   VARCHAR(160) NULL,
+  created_at     DATETIME NOT NULL,
+  updated_at     DATETIME NOT NULL,
+  KEY ix_tg_author (chat_id, author_id, status, updated_at),
+  KEY ix_tg_status (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

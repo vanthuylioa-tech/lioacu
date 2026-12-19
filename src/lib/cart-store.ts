@@ -53,15 +53,25 @@ function subscribe(notify: () => void) {
   };
 }
 
+/** Báo cửa hàng qua Telegram; lỗi mạng thì bỏ qua, không ảnh hưởng giỏ */
+function reportAdded(sku: string, items: CartItemInput[]) {
+  fetch("/api/cart/added", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sku, items, source: location.pathname }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 export const cart = {
   add(sku: string, qty = 1) {
     const items = read();
     const current = items.find((i) => i.sku === sku);
-    write(
-      current
-        ? items.map((i) => (i.sku === sku ? { sku, qty: Math.min(i.qty + qty, 99) } : i))
-        : [...items, { sku, qty }],
-    );
+    const next = current
+      ? items.map((i) => (i.sku === sku ? { sku, qty: Math.min(i.qty + qty, 99) } : i))
+      : [...items, { sku, qty }];
+    write(next);
+    reportAdded(sku, next);
   },
   setQty(sku: string, qty: number) {
     write(qty < 1 ? read().filter((i) => i.sku !== sku) : read().map((i) => (i.sku === sku ? { sku, qty } : i)));

@@ -16,7 +16,7 @@ npm run dev        # http://localhost:4310
 | `npm test` | Test bộ lọc, giỏ hàng, số điện thoại, 301, feed |
 | `TEST_DATABASE_URL=mysql://… npx vitest run src/server/repositories` | Test MySQL (xoá sạch database đó, chỉ dùng database thử) |
 | `npm run import:wp` | Lấy lại sản phẩm, ảnh từ web WordPress cũ vào `src/content/catalog.json` |
-| `npm run media` | Dựng ảnh 3D và video giới thiệu cho sản phẩm chưa có (cần Chrome). Thêm `-- --force` để làm lại hết, `-- <slug>` để làm lại một máy |
+| `npm run media` | Dựng ảnh 3D và video giới thiệu cho sản phẩm chưa có (cần Chrome). Thêm `-- --force` để làm lại hết, `-- <slug>` để làm lại một máy, `-- --api <slug>` cho máy thêm từ nhóm Telegram (lấy qua API, cần `.env.local`) |
 | `npm run typecheck`, `npm run lint` | Kiểm tra kiểu và lint |
 
 ## Sửa nội dung ở đâu
@@ -75,7 +75,20 @@ File tải lên lưu trong `MEDIA_DIR` và phát qua `/media/…`. Giới hạn:
 
 ## Báo đơn mới
 
-Có đơn hoặc yêu cầu báo giá thì gửi email (SMTP) và/hoặc Telegram, xem `.env.example`. Gửi sau khi đã trả lời khách nên không làm chậm form. Chưa cấu hình thì chỉ ghi log.
+Có đơn hoặc yêu cầu báo giá thì gửi email (SMTP) và/hoặc Telegram, xem `.env.example`. Gửi sau khi đã trả lời khách nên không làm chậm form. Chưa cấu hình thì chỉ ghi log. Khách bấm "Thêm vào giỏ" cũng báo Telegram (không gửi email), mỗi người tối đa 15 tin trong 10 phút.
+
+## Telegram: hai nhóm, một bot
+
+| Nhóm | Biến | Bot làm gì |
+| --- | --- | --- |
+| LIOA Cu Don Hang | `TELEGRAM_CHAT_ID` | Gửi tin: đơn mới, khách thêm vào giỏ, form báo giá, gọi lại, thu mua, sửa chữa |
+| Viết bài | `TELEGRAM_INBOX_CHAT_ID` | Đọc tin: kỹ thuật viên đăng ảnh, video, ghi chú từng máy; web tải ảnh về `MEDIA_DIR` |
+
+Cài đặt: đặt `TELEGRAM_BOT_TOKEN` và `CONTENT_API_KEY`, deploy, vào `/quan-tri/telegram` bấm "Nối bot với web". Thêm bot vào 2 nhóm (nhóm viết bài: cho bot làm quản trị viên để thấy mọi tin), gõ `/chatid` trong từng nhóm, điền 2 biến chat id rồi deploy lại.
+
+Gom tin thành máy: album (gửi nhiều ảnh một lần) là một máy; reply vào tin cũ là bổ sung cho máy đó; trong 10 phút, ảnh không chú thích hoặc chữ gửi tách khỏi ảnh được gộp vào máy vừa đăng. Bot thả 👍 vào tin mở máy mới. Ảnh, video quá 20 MB bot không tải được (giới hạn của Telegram), bot trả lời ngay trong nhóm.
+
+Viết bài: trong Claude Code gõ `/viet-bai-telegram` (`.claude/skills/viet-bai-telegram`). Claude đọc `GET /api/content/telegram`, xem ảnh, viết bài rồi `POST /api/content/products`; sản phẩm thêm vào ở dạng ẩn, mã SKU `TG<số tin>`. Claude cũng ghi hồ sơ ngoại hình 3D theo ảnh gốc vào `machine-looks.json` và dựng video giới thiệu bằng `npm run media -- --api <slug>`; hai thứ này nằm trong code nên cần deploy. Video thợ quay hiện trước video giới thiệu. Duyệt và bật hiện ở `/quan-tri/san-pham`. Cần `CONTENT_API_KEY` và `CONTENT_API_URL` trong `.env.local` trên máy chạy Claude.
 
 ## Đưa lên Hostinger (Node.js)
 
@@ -86,7 +99,7 @@ Có đơn hoặc yêu cầu báo giá thì gửi email (SMTP) và/hoặc Telegra
    - `NEXT_PUBLIC_SITE_URL` (địa chỉ web hiện tại; đổi khi chuyển tên miền), `NEXT_PUBLIC_GTM_ID`
    - `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
    - `ADMIN_PASSWORD`, `MEDIA_DIR`
-   - SMTP và Telegram nếu dùng
+   - SMTP và Telegram nếu dùng: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_INBOX_CHAT_ID`, `CONTENT_API_KEY`
 5. Deploy lại. Biến `NEXT_PUBLIC_*` được gắn vào lúc build, đổi biến này phải build lại.
 6. Mở `/quan-tri`, đăng nhập, kiểm tra danh sách sản phẩm. Đặt thử một đơn để xem tồn kho trừ và tin báo về.
 

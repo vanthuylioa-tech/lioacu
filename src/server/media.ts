@@ -7,6 +7,7 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import sharp from "sharp";
+import { slugify } from "@/lib/slug";
 import type { MediaKind } from "./repositories/types";
 
 /**
@@ -34,20 +35,6 @@ export const MEDIA_TYPES: Record<string, { kind: MediaKind; mime: string; maxByt
 };
 
 export class MediaError extends Error {}
-
-/** "Ổn áp DRI 10kVA.glb" → "on-ap-dri-10kva" */
-function slugify(name: string) {
-  return (
-    name
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/đ/gi, "d")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "file"
-  );
-}
 
 /**
  * Ghi luồng tải lên xuống ổ đĩa, không giữ cả file trong RAM. Ảnh được nén sang WebP rộng tối đa 2400px.

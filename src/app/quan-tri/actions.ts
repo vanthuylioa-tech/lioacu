@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { linesToImages, linesToList, textToBlocks } from "@/lib/content-text";
-import type { OrderStatus, ProductVideo, QuoteStatus } from "@/lib/types";
+import type { InboxStatus, OrderStatus, ProductVideo, QuoteStatus } from "@/lib/types";
 import { assertAdmin, login, logout } from "@/server/admin-auth";
 import { db } from "@/server/repositories";
+import { connectWebhook } from "@/server/telegram";
 
 export type ActionState = { ok: boolean; message: string } | null;
 
@@ -171,3 +172,24 @@ export async function deleteBannerAction(_: ActionState, form: FormData) {
   });
 }
 
+
+// ---------- nhóm Telegram "viết bài" ----------
+
+const INBOX_STATUSES = ["moi", "da-viet", "bo"] as const satisfies InboxStatus[];
+
+export async function connectTelegramAction() {
+  return run(async () => {
+    await connectWebhook();
+    revalidatePath("/quan-tri/telegram");
+    return "Đã nối bot với web. Đăng thử một tin trong nhóm viết bài.";
+  });
+}
+
+export async function setInboxStatusAction(_: ActionState, form: FormData) {
+  return run(async () => {
+    const status = z.enum(INBOX_STATUSES).parse(str(form, "status"));
+    await db.inbox.setStatus(Number(str(form, "id")), status);
+    revalidatePath("/quan-tri/telegram");
+    return "Đã lưu";
+  });
+}

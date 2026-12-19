@@ -1,10 +1,10 @@
 import "server-only";
-import { appendFile, mkdir, readFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { catalogProducts } from "@/content/catalog";
 import { oldProducts } from "@/content/redirects";
-import type { StoredOrder, StoredQuote } from "@/lib/types";
-import { ReadOnlyStoreError, type Repositories } from "./types";
+import type { InboxPost, StoredOrder, StoredQuote } from "@/lib/types";
+import { ReadOnlyStoreError, type InboxRepository, type Repositories } from "./types";
 
 /**
  * Bản tạm dùng khi chưa có MySQL: sản phẩm đọc từ src/content/catalog.json, đơn hàng và yêu cầu
@@ -33,6 +33,67 @@ async function readRecords<T>(file: string, limit: number): Promise<T[]> {
     .reverse()
     .slice(0, limit);
 }
+
+/** Hộp thư Telegram khi chưa có MySQL: cả danh sách nằm trong một file JSON (đủ cho chạy thử trên máy) */
+const INBOX_FILE = path.join(DATA_DIR, "telegram-posts.json");
+
+async function readInbox(): Promise<InboxPost[]> {
+  try {
+    return JSON.parse(await readFile(INBOX_FILE, "utf8")) as InboxPost[];
+  } catch {
+    return [];
+  }
+}
+
+async function updateInbox<T>(change: (posts: InboxPost[]) => T) {
+  const posts = await readInbox();
+  const result = change(posts);
+  await mkdir(DATA_DIR, { recursive: true, mode: 0o700 });
+  await writeFile(`${INBOX_FILE}.tmp`, JSON.stringify(posts), { mode: 0o600 });
+  await rename(`${INBOX_FILE}.tmp`, INBOX_FILE);
+  return result;
+}
+
+const newestFirst = (a: InboxPost, b: InboxPost) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id;
+
+const localInbox: InboxRepository = {
+  list: async (status, limit = 200) =>
+    (await readInbox())
+      .filter((p) => !status || p.status === status)
+      .sort(newestFirst)
+      .slice(0, limit),
+  get: async (id) => (await readInbox()).find((p) => p.id === id) ?? null,
+  findByMediaGroup: async (chatId, group) =>
+    (await readInbox())
+      .sort(newestFirst)
+      .find((p) => p.chatId === chatId && p.items.some((i) => i.mediaGroupId === group)) ?? null,
+  findByMessage: async (chatId, messageId) =>
+    (await readInbox())
+      .sort(newestFirst)
+      .find((p) => p.chatId === chatId && p.items.some((i) => i.messageId === messageId)) ?? null,
+  findRecentByAuthor: async (chatId, authorId, since) =>
+    (await readInbox())
+      .filter((p) => p.chatId === chatId && p.authorId === authorId && p.status === "moi" && p.updatedAt >= since)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.id - a.id)[0] ?? null,
+  create: (post) =>
+    updateInbox((posts) => {
+      const created = { ...post, id: Math.max(0, ...posts.map((p) => p.id)) + 1 };
+      posts.push(created);
+      return created;
+    }),
+  saveItems: (id, items, updatedAt) =>
+    updateInbox((posts) => {
+      const post = posts.find((p) => p.id === id);
+      if (post) Object.assign(post, { items, updatedAt });
+    }),
+  setStatus: (id, status, productSlug) =>
+    updateInbox((posts) => {
+      const post = posts.find((p) => p.id === id);
+      if (!post) throw new Error(`Không có tin ${id}`);
+      post.status = status;
+      if (productSlug !== undefined) post.productSlug = productSlug;
+    }),
+};
 
 const isPublished = (slug: string) => !Object.hasOwn(oldProducts, slug);
 
@@ -70,5 +131,7 @@ export const localRepositories: Repositories = {
     updateProductContent: readOnly,
     setProductPublished: readOnly,
     addMedia: readOnly,
+    createProduct: readOnly,
   },
+  inbox: localInbox,
 };

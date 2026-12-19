@@ -8,11 +8,12 @@ export function stillOf(slug: string): string | null {
   return table[slug] ? `/3d/${slug}.webp` : null;
 }
 
-/** Video thật đăng trong trang quản trị luôn được ưu tiên; chưa có thì dùng video giới thiệu dựng sẵn */
+/** Video quay máy thật (trang quản trị, nhóm Telegram) đứng trước, sau đó là video giới thiệu dựng sẵn */
 export function videosOf(product: Pick<Product, "slug" | "videos">): ProductVideo[] {
   const made = table[product.slug];
-  if (product.videos.length || !made) return product.videos;
+  if (!made) return product.videos;
   return [
+    ...product.videos,
     {
       youtubeId: null,
       src: `/videos/${product.slug}.mp4`,

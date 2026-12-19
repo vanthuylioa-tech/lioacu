@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "import:wp": "tsx scripts/import-wordpress.ts",
-    "media": "node scripts/media/run.mjs"
+    "media": "node --env-file-if-exists=.env.local scripts/media/run.mjs"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",

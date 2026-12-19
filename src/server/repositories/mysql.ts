@@ -8,6 +8,8 @@ import { blocksToText } from "@/lib/content-text";
 import type {
   Banner,
   ConditionId,
+  InboxPost,
+  InboxStatus,
   Order,
   OrderStatus,
   Product,
@@ -142,27 +144,29 @@ async function refreshIntros(conn: PoolConnection) {
 export async function seed(conn: PoolConnection, products: Product[]) {
   await conn.beginTransaction();
   try {
-    for (const [i, p] of products.entries()) {
-      const [res] = await conn.execute<ResultSetHeader>(
-        `INSERT INTO products (slug, name, short_name, headline, model, brand, series, category_slug, phase, kva,
-           input_min, input_max, output_voltage, winding, dimensions, weight_kg, highlights, suitable_for, description,
-           body, model_glb, model_usdz, spin_frames, interior_images, is_published, sort_order)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,TRUE,?)`,
-        [
-          p.slug, p.name, p.shortName, p.headline, p.model, p.brand, p.series, p.categorySlug, p.phase, p.kva,
-          p.inputMin, p.inputMax, p.output, p.winding, p.dimensions, p.weightKg, json(p.highlights),
-          json(p.suitableFor), p.description, json(p.body), p.model3d?.glb ?? null, p.model3d?.usdz ?? null,
-          json(p.spinFrames), json(p.interiorImages), i,
-        ],
-      );
-      await insertVariants(conn, res.insertId, p);
-      await replaceVideos(conn, res.insertId, p.videos);
-    }
+    for (const [i, p] of products.entries()) await insertProduct(conn, p, i, true);
     await conn.commit();
   } catch (error) {
     await conn.rollback();
     throw error;
   }
+}
+
+async function insertProduct(conn: PoolConnection, p: Product, sortOrder: number, published: boolean) {
+  const [res] = await conn.execute<ResultSetHeader>(
+    `INSERT INTO products (slug, name, short_name, headline, model, brand, series, category_slug, phase, kva,
+       input_min, input_max, output_voltage, winding, dimensions, weight_kg, highlights, suitable_for, description,
+       body, model_glb, model_usdz, spin_frames, interior_images, is_published, sort_order)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [
+      p.slug, p.name, p.shortName, p.headline, p.model, p.brand, p.series, p.categorySlug, p.phase, p.kva,
+      p.inputMin, p.inputMax, p.output, p.winding, p.dimensions, p.weightKg, json(p.highlights),
+      json(p.suitableFor), p.description, json(p.body), p.model3d?.glb ?? null, p.model3d?.usdz ?? null,
+      json(p.spinFrames), json(p.interiorImages), published, sortOrder,
+    ],
+  );
+  await insertVariants(conn, res.insertId, p);
+  await replaceVideos(conn, res.insertId, p.videos);
 }
 
 async function insertVariants(conn: PoolConnection, productId: number, p: Product) {
@@ -405,6 +409,33 @@ function mediaRow(r: RowDataPacket): MediaRecord {
   };
 }
 
+function inboxRow(r: RowDataPacket): InboxPost {
+  return {
+    id: r.id,
+    chatId: r.chat_id,
+    authorId: r.author_id,
+    authorName: r.author_name,
+    items: parseJson(r.items),
+    status: r.status as InboxStatus,
+    productSlug: r.product_slug,
+    createdAt: toIso(r.created_at),
+    updatedAt: toIso(r.updated_at),
+  };
+}
+
+async function inboxOne(where: string, params: unknown[]) {
+  const db = await ready();
+  const [rows] = await db.query<RowDataPacket[]>(`SELECT * FROM telegram_posts WHERE ${where} LIMIT 1`, params);
+  return rows[0] ? inboxRow(rows[0]) : null;
+}
+
+/** Trùng slug hoặc SKU: báo lỗi dễ hiểu thay vì lỗi SQL */
+function duplicateError(error: unknown) {
+  if ((error as { code?: string })?.code !== "ER_DUP_ENTRY") return error;
+  const message = String((error as Error).message);
+  return new Error(message.includes("slug") ? "Đã có sản phẩm trùng slug" : "Đã có sản phẩm trùng mã SKU");
+}
+
 export const mysqlRepositories: Repositories = {
   catalog: {
     listProducts: async () => (await loadProducts("is_published", [])).map((p) => p.product),
@@ -548,6 +579,83 @@ export const mysqlRepositories: Repositories = {
     deleteBanner: async (id) => {
       const db = await ready();
       await db.execute("DELETE FROM banners WHERE id = ?", [id]);
+    },
+    createProduct: async (product, published) => {
+      try {
+        await transaction(async (conn) => {
+          // Máy mới đứng đầu danh sách
+          const [rows] = await conn.query<RowDataPacket[]>("SELECT COALESCE(MIN(sort_order), 0) - 1 AS s FROM products");
+          await insertProduct(conn, product, Number(rows[0].s), published);
+        });
+      } catch (error) {
+        throw duplicateError(error);
+      }
+    },
+  },
+  inbox: {
+    list: async (status, limit = 200) => {
+      const db = await ready();
+      const [rows] = status
+        ? await db.query<RowDataPacket[]>(
+            "SELECT * FROM telegram_posts WHERE status = ? ORDER BY created_at DESC, id DESC LIMIT ?",
+            [status, limit],
+          )
+        : await db.query<RowDataPacket[]>("SELECT * FROM telegram_posts ORDER BY created_at DESC, id DESC LIMIT ?", [
+            limit,
+          ]);
+      return rows.map(inboxRow);
+    },
+    get: (id) => inboxOne("id = ?", [id]),
+    findByMediaGroup: async (chatId, mediaGroupId) => {
+      // Lọc trong code: hàm JSON của MySQL và MariaDB so khớp object trong mảng khác nhau
+      const db = await ready();
+      const [rows] = await db.query<RowDataPacket[]>(
+        "SELECT * FROM telegram_posts WHERE chat_id = ? AND updated_at >= ? ORDER BY id DESC LIMIT 100",
+        [chatId, toDb(new Date(Date.now() - 24 * 3600_000).toISOString())],
+      );
+      return rows.map(inboxRow).find((p) => p.items.some((i) => i.mediaGroupId === mediaGroupId)) ?? null;
+    },
+    findByMessage: (chatId, messageId) =>
+      inboxOne("chat_id = ? AND JSON_CONTAINS(message_ids, ?) ORDER BY id DESC", [chatId, String(messageId)]),
+    findRecentByAuthor: (chatId, authorId, since) =>
+      inboxOne("chat_id = ? AND author_id = ? AND status = 'moi' AND updated_at >= ? ORDER BY updated_at DESC, id DESC", [
+        chatId,
+        authorId,
+        toDb(since),
+      ]),
+    create: async (post) => {
+      const db = await ready();
+      const [res] = await db.execute<ResultSetHeader>(
+        `INSERT INTO telegram_posts (chat_id, author_id, author_name, items, message_ids, status, product_slug,
+           created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)`,
+        [
+          post.chatId, post.authorId, post.authorName, json(post.items),
+          json(post.items.map((i) => i.messageId)), post.status, post.productSlug, toDb(post.createdAt),
+          toDb(post.updatedAt),
+        ],
+      );
+      return { ...post, id: res.insertId };
+    },
+    saveItems: async (id, items, updatedAt) => {
+      const db = await ready();
+      await db.execute("UPDATE telegram_posts SET items = ?, message_ids = ?, updated_at = ? WHERE id = ?", [
+        json(items),
+        json(items.map((i) => i.messageId)),
+        toDb(updatedAt),
+        id,
+      ]);
+    },
+    setStatus: async (id, status, productSlug) => {
+      const db = await ready();
+      const [res] =
+        productSlug === undefined
+          ? await db.execute<ResultSetHeader>("UPDATE telegram_posts SET status = ? WHERE id = ?", [status, id])
+          : await db.execute<ResultSetHeader>("UPDATE telegram_posts SET status = ?, product_slug = ? WHERE id = ?", [
+              status,
+              productSlug,
+              id,
+            ]);
+      if (res.affectedRows === 0) throw new Error(`Không có tin ${id}`);
     },
   },
 };

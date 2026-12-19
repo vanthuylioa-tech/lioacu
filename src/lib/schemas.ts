@@ -23,6 +23,13 @@ const cartItems = z
 
 export const cartSchema = z.object({ items: cartItems, coupon: optionalText(32) });
 
+/** Khách vừa bấm "Thêm vào giỏ": máy vừa thêm, cả giỏ sau khi thêm và trang đang xem */
+export const cartAddedSchema = z.object({
+  sku: z.string().min(1).max(64),
+  items: cartItems.min(1),
+  source: optionalText(500),
+});
+
 export const orderSchema = z
   .object({
     items: cartItems.min(1, "Giỏ hàng đang trống"),
@@ -75,4 +82,81 @@ export const quoteSchema = z.object({
   source: optionalText(500),
   /** Ô bẫy bot, người thật không nhìn thấy */
   contact_ref: optionalText(200),
+});
+
+// ---------- Claude thêm sản phẩm từ tin nhóm Telegram "viết bài" ----------
+
+/** Ảnh trên web: file tải lên (/media/…), ảnh trong /images/… hoặc link https */
+const imageSrc = z
+  .string()
+  .trim()
+  .regex(/^(\/media\/|\/images\/|https:\/\/)/, "Ảnh phải là /media/…, /images/… hoặc https://");
+const image = z.object({ src: imageSrc, alt: text(200).min(1) });
+const nullableText = (max: number) => text(max).nullish().transform((v) => v || null);
+const nullableNumber = z.number().positive().nullish().transform((v) => v ?? null);
+
+const contentBlock = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("heading"), text: text(200).min(1) }),
+  z.object({ type: z.literal("paragraph"), text: text(3000).min(1) }),
+  z.object({ type: z.literal("list"), items: z.array(text(500).min(1)).min(1).max(30) }),
+]);
+
+export const newProductSchema = z.object({
+  /** Tin Telegram viết ra bài này: đánh dấu "đã viết" và dùng làm mã SKU */
+  telegramPostId: z.number().int().positive().nullish(),
+  /** Bỏ trống thì lấy theo headline */
+  slug: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "slug chỉ gồm chữ thường không dấu, số và dấu -")
+    .max(160)
+    .nullish(),
+  published: z.boolean().default(false),
+  name: text(200).min(3),
+  shortName: text(120).min(3),
+  headline: text(255).min(10),
+  model: text(64).min(1),
+  brand: text(32).default("LIOA"),
+  series: text(32).min(1),
+  categorySlug: z.enum(
+    ["on-ap-lioa-1-pha", "on-ap-3-pha-kho", "on-ap-3-pha-ngam-dau", "bien-ap-ha-ap-3-pha", "o-cam-day-cap"],
+    { message: "categorySlug chưa đúng" },
+  ),
+  phase: z.union([z.literal(1), z.literal(3)]).nullish().transform((v) => v ?? null),
+  kva: nullableNumber,
+  inputMin: z.number().int().positive().nullish().transform((v) => v ?? null),
+  inputMax: z.number().int().positive().nullish().transform((v) => v ?? null),
+  output: nullableText(255),
+  winding: nullableText(120),
+  dimensions: nullableText(120),
+  weightKg: nullableNumber,
+  highlights: z.array(text(60).min(1)).max(6).default([]),
+  suitableFor: z.array(text(120).min(1)).max(10).default([]),
+  description: text(1000).min(50, "description cần ít nhất 50 ký tự"),
+  body: z.array(contentBlock).min(1).max(60),
+  interiorImages: z.array(image).max(30).default([]),
+  videos: z
+    .array(
+      z.object({
+        src: z.string().regex(/^\/media\/video\//, "Video phải là file /media/video/…"),
+        poster: imageSrc.nullish().transform((v) => v ?? null),
+        title: text(160).min(1),
+      }),
+    )
+    .max(5)
+    .default([]),
+  variants: z
+    .array(
+      z.object({
+        condition: z.enum(["moi", "sieu-luot", "loai-a", "loai-b"]),
+        price: z.number().int().positive("Giá phải lớn hơn 0"),
+        compareAtPrice: z.number().int().positive().nullish().transform((v) => v ?? null),
+        stock: z.number().int().min(0).nullish().transform((v) => v ?? null),
+        clearance: z.boolean().default(false),
+        images: z.array(image).min(1, "Cần ít nhất 1 ảnh").max(30),
+        inspection: z.array(z.object({ label: text(80).min(1), note: text(300) })).max(20).default([]),
+      }),
+    )
+    .min(1)
+    .max(4)
+    .refine((vs) => new Set(vs.map((v) => v.condition)).size === vs.length, "Mỗi tình trạng máy chỉ một biến thể"),
 });

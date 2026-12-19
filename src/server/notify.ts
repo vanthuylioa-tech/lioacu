@@ -2,7 +2,8 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { site } from "@/content/site";
 import { formatVnd } from "@/lib/format";
-import type { Order, QuoteRequest } from "@/lib/types";
+import type { Order, PricedCart, QuoteRequest } from "@/lib/types";
+import { sendTelegramMessage, telegramToken } from "./telegram";
 
 /**
  * Báo cho cửa hàng khi có đơn hoặc yêu cầu báo giá mới. Cấu hình kênh nào thì gửi kênh đó:
@@ -10,7 +11,7 @@ import type { Order, QuoteRequest } from "@/lib/types";
  *  Email (ví dụ hộp thư Hostinger):
  *    SMTP_HOST=smtp.hostinger.com  SMTP_PORT=465  SMTP_USER=don@lioacu.com  SMTP_PASS=...
  *    NOTIFY_EMAIL_TO=a@gmail.com,b@gmail.com
- *  Telegram (báo tức thì trên điện thoại):
+ *  Telegram (báo tức thì trên điện thoại), vào nhóm "LIOA Cu Don Hang":
  *    TELEGRAM_BOT_TOKEN=...  TELEGRAM_CHAT_ID=...
  *
  * Không cấu hình gì thì chỉ ghi log. Lỗi gửi không làm hỏng đơn: đơn đã lưu trước đó.
@@ -62,6 +63,23 @@ export function quoteMessage(quote: QuoteRequest) {
   };
 }
 
+/** Khách chưa để lại số điện thoại: chỉ biết máy họ quan tâm và giỏ đang có gì */
+export function cartAddedMessage(addedSku: string, cart: PricedCart, source: string | null) {
+  const added = cart.lines.find((l) => l.sku === addedSku);
+  return {
+    subject: `🛒 Khách vừa thêm vào giỏ: ${added?.name ?? addedSku}`,
+    text: [
+      added && `Máy: ${added.name} (${added.sku}) · ${formatVnd(added.unitPrice)}`,
+      `Giỏ hiện có ${cart.lines.reduce((n, l) => n + l.qty, 0)} máy · ${formatVnd(cart.total)}:`,
+      ...cart.lines.map((l) => `- ${l.qty} × ${l.name} (${l.sku})`),
+      source && `Từ trang: ${site.url}${source}`,
+      "Khách chưa đặt hàng, chưa để lại số điện thoại.",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
+}
+
 async function sendEmail(subject: string, text: string) {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, NOTIFY_EMAIL_TO } = process.env;
   if (!SMTP_HOST || !NOTIFY_EMAIL_TO) return false;
@@ -77,20 +95,21 @@ async function sendEmail(subject: string, text: string) {
 }
 
 async function sendTelegram(text: string) {
-  const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = process.env;
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return false;
-  const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new Error(`Telegram HTTP ${res.status}`);
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!telegramToken() || !chatId) return false;
+  await sendTelegramMessage(chatId, text);
   return true;
 }
 
-export async function notifyStaff({ subject, text }: { subject: string; text: string }) {
-  const results = await Promise.allSettled([sendEmail(subject, text), sendTelegram(`${subject}\n\n${text}`)]);
+/** `telegramOnly`: tin nhỏ, nhiều (như thêm vào giỏ) không gửi email để khỏi đầy hộp thư */
+export async function notifyStaff(
+  { subject, text }: { subject: string; text: string },
+  { telegramOnly = false } = {},
+) {
+  const results = await Promise.allSettled([
+    telegramOnly ? Promise.resolve(false) : sendEmail(subject, text),
+    sendTelegram(`${subject}\n\n${text}`),
+  ]);
   for (const r of results) if (r.status === "rejected") console.error("Không gửi được thông báo", r.reason);
   if (!results.some((r) => r.status === "fulfilled" && r.value)) console.info(`[thông báo] ${subject}`);
 }

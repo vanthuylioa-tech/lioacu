@@ -37,6 +37,18 @@ export async function openPage(entry, { onSave }) {
     }
     if (url === "/") return res.setHeader("content-type", "text/html; charset=utf-8").end('<!doctype html><meta charset="utf-8"><body><script src="/app.js"></script>');
     if (url === "/app.js") return res.setHeader("content-type", "text/javascript; charset=utf-8").end(bundle.outputFiles[0].text);
+    // Ảnh tải lên web thật (ví dụ ảnh từ nhóm Telegram) nằm ở MEDIA_DIR trên máy chủ: lấy qua mạng
+    if (url.startsWith("/media/")) {
+      const origin = process.env.CONTENT_API_URL || "https://lioacu.com";
+      fetch(origin + url)
+        .then(async (r) => {
+          if (!r.ok) return res.writeHead(404).end();
+          res.setHeader("content-type", r.headers.get("content-type") ?? "application/octet-stream");
+          res.end(Buffer.from(await r.arrayBuffer()));
+        })
+        .catch(() => res.writeHead(502).end());
+      return;
+    }
     const file = path.join(root, "public", path.normalize(url));
     if (!file.startsWith(path.join(root, "public") + path.sep) || !fs.existsSync(file)) return res.writeHead(404).end();
     res.end(fs.readFileSync(file));

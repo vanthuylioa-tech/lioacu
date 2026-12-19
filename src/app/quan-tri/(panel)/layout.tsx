@@ -7,6 +7,7 @@ import { logoutAction } from "../actions";
 const NAV = [
   ["/quan-tri", "Đơn hàng"],
   ["/quan-tri/bao-gia", "Báo giá"],
+  ["/quan-tri/telegram", "Nhóm viết bài"],
   ["/quan-tri/san-pham", "Sản phẩm"],
   ["/quan-tri/banner", "Banner"],
   ["/quan-tri/thu-vien", "Thư viện file"],
