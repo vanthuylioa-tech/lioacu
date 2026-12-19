@@ -17,8 +17,11 @@ function clock(duration: string | null) {
 
 const videoKey = (v: ProductVideo) => v.youtubeId ?? v.src ?? v.title;
 
-/** YouTube dạng lite và file tải lên đều chỉ tải video sau khi khách bấm */
-export function VideoPanel({ videos }: { videos: ProductVideo[] }) {
+/**
+ * YouTube dạng lite và file tải lên đều chỉ tải video sau khi khách bấm.
+ * `real`: video quay máy thật; video dựng sẵn thì mời khách xin thêm video chạy tải qua Zalo.
+ */
+export function VideoPanel({ videos, real }: { videos: ProductVideo[]; real: boolean }) {
   const [current, setCurrent] = useState(videos[0]);
   const [playing, setPlaying] = useState(false);
 
@@ -102,6 +105,17 @@ export function VideoPanel({ videos }: { videos: ProductVideo[] }) {
             </li>
           ))}
         </ul>
+      )}
+      {!real && (
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 px-1 pb-1">
+          <p className="min-w-0 flex-1 basis-60 text-[15px] leading-6 text-body">
+            <b className="block text-ink">Muốn xem đúng máy này chạy tải?</b>
+            Nhắn Zalo, chúng tôi quay tem, số seri và đồng hồ lúc chạy rồi gửi bạn.
+          </p>
+          <ZaloLink placement="product_video" className="btn h-11 btn-zalo">
+            Xin video chạy tải
+          </ZaloLink>
+        </div>
       )}
     </div>
   );

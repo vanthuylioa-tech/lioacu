@@ -1,37 +1,26 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { site } from "@/content/site";
+import { BottomBar } from "./bottom-bar";
 
-export function BottomBar({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-3 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))] shadow-bar md:px-8 md:pt-3 lg:hidden ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-/** Thanh Gọi / Zalo / Báo giá dính đáy trên mobile và tablet */
+/** Gọi / Zalo / Báo giá: thanh mảnh, tự ẩn khi kéo xuống */
 export function ContactBar({ quoteHref = "/bao-gia" }: { quoteHref?: string }) {
-  const button = "btn h-13 rounded-[14px] px-2! text-sm md:h-[54px] md:text-base";
+  const item =
+    "flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] leading-4 font-bold no-underline transition-colors active:bg-mist-200";
   return (
-    <BottomBar>
-      <div className="grid grid-cols-3 gap-2 md:gap-2.5">
-        <CallLink placement="bottom_bar" className={`${button} btn-primary`}>
-          <Icon name="phone" size={18} className="ring-phone shrink-0" />
-          <span className="md:hidden">Gọi ngay</span>
-          <span className="hidden md:inline">Gọi {site.hotline.display}</span>
+    <BottomBar autoHide>
+      <div className="mx-auto grid max-w-md grid-cols-3">
+        <CallLink placement="bottom_bar" className={`${item} text-action`}>
+          <Icon name="phone" size={21} className="ring-phone shrink-0" />
+          Gọi ngay
         </CallLink>
-        <ZaloLink placement="bottom_bar" className={`${button} btn-zalo`}>
-          <span className="md:hidden">Zalo</span>
-          <span className="max-md:hidden">Chat Zalo</span>
+        <ZaloLink placement="bottom_bar" className={`${item} text-zalo`}>
+          <Icon name="chat" size={21} className="shrink-0" />
+          Zalo
         </ZaloLink>
-        <Link href={quoteHref} className={`${button} btn-volt`}>
-          <span className="max-md:hidden">Nhận báo giá</span>
-          <span className="md:hidden">Báo giá</span>
+        <Link href={quoteHref} className={`${item} text-ink`}>
+          <Icon name="tag" size={21} className="shrink-0" />
+          Báo giá
         </Link>
       </div>
     </BottomBar>

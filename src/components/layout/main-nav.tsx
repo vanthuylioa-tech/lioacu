@@ -21,7 +21,7 @@ export function MainNav() {
   const pathname = usePathname();
   const current = (href: string) => (pathname === href ? "page" : undefined);
   return (
-    <div className="hidden bg-linear-to-b from-action to-action-700 text-white lg:block">
+    <div className="hidden bg-action text-white lg:block">
       <nav
         aria-label="Danh mục chính"
         className="container-page flex h-12 items-center text-[13px] font-semibold whitespace-nowrap xl:text-sm"

@@ -115,12 +115,12 @@ export function HeroCarousel({ children, label = "Khuyến mãi nổi bật" }: 
             className="group flex h-6 items-center px-1"
           >
             <span
-              className={`block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${i === index ? "w-9 bg-white/35" : "w-2.5 bg-white/40 group-hover:bg-white/70"}`}
+              className={`block h-1.5 overflow-hidden rounded-full transition-all duration-300 ${i === index ? "w-9 bg-action/25" : "w-2.5 bg-line-strong group-hover:bg-muted"}`}
             >
               {i === index && (
                 <span
                   key={String(paused)}
-                  className={`block h-full rounded-full bg-volt ${paused ? "" : "dot-fill"}`}
+                  className={`block h-full rounded-full bg-action ${paused ? "" : "dot-fill"}`}
                   style={{ animationDuration: `${INTERVAL}ms` }}
                 />
               )}

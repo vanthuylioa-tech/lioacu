@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#c8201a" };
+export const viewport: Viewport = { themeColor: "#c9332f" };
 
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 

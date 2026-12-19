@@ -19,7 +19,7 @@ export type MobileHeader = { kind: "full" } | { kind: "title"; title: string; ba
 export function Header({ mobile }: { mobile: MobileHeader }) {
   return (
     <header className="border-b border-line bg-white lg:border-0 max-md:has-data-[mobile=none]:border-0">
-      <div className="hidden bg-action-800 text-xs text-white/90 md:block lg:text-[13px]">
+      <div className="hidden bg-coal-700 text-xs text-white/90 md:block lg:text-[13px]">
         <div className="container-page flex h-9 items-center justify-between lg:h-10">
           <span className="lg:hidden">3 cửa hàng Hà Nội · mở cửa tất cả các ngày</span>
           <span className="hidden lg:inline">

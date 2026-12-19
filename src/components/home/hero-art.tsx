@@ -1,12 +1,12 @@
 /**
  * Hình vẽ cho banner đầu trang chủ (SVG, không dùng ảnh chụp). Màu theo bảng màu của web:
- * đen ấm #211a1c, vàng điện #ffc400, đỏ LIOA #d9261c, trắng. Chuyển động nhẹ, tắt khi người dùng
+ * đen ấm #211a1c, vàng điện #ffc400, đỏ LIOA #c9332f, trắng. Chuyển động nhẹ, tắt khi người dùng
  * bật "giảm chuyển động" (xem .hero-* trong globals.css).
  */
 
 const COAL = "#211a1c";
 const VOLT = "#ffc400";
-const RED = "#d9261c";
+const RED = "#c9332f";
 const GREEN = "#12b76a";
 
 /** Vầng sáng vàng phía sau hình; mỗi hình một id để không đụng nhau trong cùng trang */

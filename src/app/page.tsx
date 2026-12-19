@@ -96,7 +96,7 @@ export default async function HomePage() {
   return (
     <ShopShell>
       <main>
-        <section className="bg-linear-to-b from-action-700 to-action-800 pt-4 pb-24 text-white md:pt-6 lg:pb-28">
+        <section className="bg-linear-to-b from-mist-200 to-mist pt-4 pb-24 text-white md:pt-6 lg:pb-28">
           <div className="container-page">
             <HeroCarousel>
               <Slide art={<StabilizerArt />}>
@@ -175,7 +175,7 @@ export default async function HomePage() {
                 className="group flex items-center gap-2.5 rounded-2xl p-2 no-underline transition-colors hover:bg-action-50 md:gap-3.5 md:p-3"
               >
                 <span
-                  className={`flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] transition duration-300 group-hover:scale-105 group-hover:-rotate-4 md:size-15 ${s.tile ?? "bg-linear-to-br from-[#ee4a3c] to-action-700 text-white"}`}
+                  className={`flex size-12 shrink-0 items-center justify-center rounded-2xl shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] transition duration-300 group-hover:scale-105 group-hover:-rotate-4 md:size-15 ${s.tile ?? "bg-linear-to-br from-[#d9534c] to-action-700 text-white"}`}
                 >
                   <Icon name={s.icon} size={28} strokeWidth={1.8} className="shrink-0 max-md:size-6" />
                 </span>
@@ -248,7 +248,7 @@ export default async function HomePage() {
                   key={s.title}
                   className="relative flex gap-4 not-last:after:absolute not-last:after:border-dashed not-last:after:border-action/35 max-md:not-last:after:top-16 max-md:not-last:after:-bottom-5 max-md:not-last:after:left-7 max-md:not-last:after:border-l-2 lg:flex-col lg:not-last:after:top-8 lg:not-last:after:right-[-24px] lg:not-last:after:left-20 lg:not-last:after:border-t-2"
                 >
-                  <span className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#ee4a3c] to-action-700 text-white lg:size-16">
+                  <span className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#d9534c] to-action-700 text-white lg:size-16">
                     <Icon name={s.icon} size={28} strokeWidth={1.8} />
                     <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-volt text-xs font-extrabold text-coal ring-3 ring-white">
                       {i + 1}

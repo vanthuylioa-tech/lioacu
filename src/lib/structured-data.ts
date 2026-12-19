@@ -1,6 +1,7 @@
 import { site, storeAddress } from "@/content/site";
 import { conditions } from "./conditions";
 import { variantHref } from "./listing";
+import { videosOf } from "./product-media";
 import type { Product } from "./types";
 
 const abs = (path: string) => new URL(path, site.url).toString();
@@ -81,7 +82,7 @@ export function productSchema(product: Product) {
 }
 
 export function videoSchemas(product: Product) {
-  return product.videos.flatMap((video): Record<string, string>[] => {
+  return videosOf(product).flatMap((video): Record<string, string>[] => {
     const base = {
       "@context": "https://schema.org",
       "@type": "VideoObject",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { BottomBar } from "@/components/layout/contact-bar";
+import { BottomBar } from "@/components/layout/bottom-bar";
 import { QtyStepper } from "@/components/product/buy-box";
 import { ConditionBadge } from "@/components/product/condition-badge";
 import { ProductPhoto } from "@/components/product/product-photo";
@@ -272,7 +272,7 @@ export function Checkout() {
             <span className="text-xs text-body">Tổng cộng</span>
             <b className="text-xl font-extrabold text-action tabular-nums">{priced ? formatVnd(priced.total) : "…"}</b>
           </span>
-          <button form={FORM_ID} disabled={busy} className="btn h-13 flex-1 btn-primary text-base disabled:opacity-60 md:max-w-[320px]">
+          <button form={FORM_ID} disabled={busy} className="btn h-11 flex-1 btn-primary text-base disabled:opacity-60 md:max-w-[320px]">
             {sending ? "Đang gửi…" : "Đặt hàng"}
           </button>
         </div>

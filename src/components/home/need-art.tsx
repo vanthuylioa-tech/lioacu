@@ -1,6 +1,6 @@
 /** Hình vẽ cho ba thẻ "Chọn công suất theo nhu cầu" */
-const RED = "#d9261c";
-const DEEP = "#b01a13";
+const RED = "#c9332f";
+const DEEP = "#a62825";
 const PINK = "#ffc9c3";
 const VOLT = "#ffc400";
 const COAL = "#211a1c";

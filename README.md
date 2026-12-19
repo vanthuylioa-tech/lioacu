@@ -16,6 +16,7 @@ npm run dev        # http://localhost:4310
 | `npm test` | Test bộ lọc, giỏ hàng, số điện thoại, 301, feed |
 | `TEST_DATABASE_URL=mysql://… npx vitest run src/server/repositories` | Test MySQL (xoá sạch database đó, chỉ dùng database thử) |
 | `npm run import:wp` | Lấy lại sản phẩm, ảnh từ web WordPress cũ vào `src/content/catalog.json` |
+| `npm run media` | Dựng ảnh 3D và video giới thiệu cho sản phẩm chưa có (cần Chrome). Thêm `-- --force` để làm lại hết, `-- <slug>` để làm lại một máy |
 | `npm run typecheck`, `npm run lint` | Kiểm tra kiểu và lint |
 
 ## Sửa nội dung ở đâu
@@ -25,6 +26,8 @@ npm run dev        # http://localhost:4310
 | Số điện thoại, cửa hàng, MST, bảo hành, tài khoản ngân hàng, hạn flash sale, đánh giá Google | `src/content/site.ts` |
 | Sản phẩm, giá, tồn kho, ảnh, video, 3D, banner | Trang quản trị `/quan-tri` (cần MySQL) |
 | Dữ liệu sản phẩm ban đầu (nạp vào MySQL lần đầu) | `src/content/catalog.json`, sinh bởi `npm run import:wp` |
+| Ngoại hình mô hình 3D từng máy (màu vỏ, đồng hồ, át, tay cầm…) | `src/content/machine-looks.json`, giải thích từng trường ở `src/lib/machine/types.ts` |
+| Video giới thiệu dựng sẵn | `public/videos`, tra theo slug. Đăng video thật trong trang quản trị thì video thật được ưu tiên. Đổi tên, thông số hoặc slug trong trang quản trị thì video không tự đổi theo |
 | Bài giới thiệu sản phẩm viết lại (thay bài từ WordPress) | `src/content/product-intros.json`; đã có MySQL thì sửa ở `/quan-tri` |
 | Danh mục và đoạn tư vấn cuối trang | `src/content/categories.ts` |
 | Landing quảng cáo `/lp/<keyword>` | `src/content/landings.ts` |

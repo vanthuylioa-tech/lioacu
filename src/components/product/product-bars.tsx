@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BottomBar } from "@/components/layout/contact-bar";
+import { BottomBar } from "@/components/layout/bottom-bar";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { formatVnd } from "@/lib/format";
@@ -11,9 +11,9 @@ import { useVariant } from "./variant-context";
 /** Thanh dính đáy của trang sản phẩm trên mobile và tablet */
 export function ProductBottomBar() {
   const { product, variant } = useVariant();
-  const button = "btn h-13 rounded-[14px] px-3! text-sm md:h-[54px] md:text-base";
+  const button = "btn h-11 rounded-xl px-3! text-sm md:h-12 md:text-base";
   return (
-    <BottomBar>
+    <BottomBar autoHide>
       <div className="flex items-center gap-2 md:gap-3">
         <span className="mr-auto hidden flex-col md:flex">
           <span className="text-xs text-body">{product.shortName}</span>
@@ -21,10 +21,10 @@ export function ProductBottomBar() {
         </span>
         <CallLink
           placement="product_bottom_bar"
-          className={`${button} flex-col gap-0! btn-primary leading-5 max-md:flex-[1.6]`}
+          className={`${button} btn-primary max-md:flex-[1.8]`}
         >
+          <Icon name="phone" size={17} className="shrink-0" />
           Gọi đặt hàng
-          <span className="text-xs font-semibold tabular-nums md:hidden">{formatVnd(variant.price)}</span>
         </CallLink>
         <ZaloLink placement="product_bottom_bar" className={`${button} btn-zalo max-md:flex-1`}>
           Zalo
@@ -36,7 +36,7 @@ export function ProductBottomBar() {
             condition={variant.condition}
             price={variant.price}
             ariaLabel="Thêm vào giỏ"
-            className={`${button} min-w-13 btn-outline text-xs!`}
+            className={`${button} min-w-11 btn-outline text-xs!`}
           >
             <Icon name="cart" size={22} />
           </AddToCartButton>
