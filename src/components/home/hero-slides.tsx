@@ -1,21 +1,10 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
-import type { Banner, ProductImage } from "@/lib/types";
+import type { Banner } from "@/lib/types";
 
 const frame = "relative h-full min-h-[380px] md:min-h-[400px] lg:min-h-[440px]";
 
-/** Slide chữ trên nền xanh, có ảnh máy bên phải (ẩn trên điện thoại cho gọn) */
-export function Slide({
-  children,
-  image,
-  tag,
-  priority = false,
-}: {
-  children: ReactNode;
-  image: ProductImage | null;
-  tag?: string;
-  priority?: boolean;
-}) {
+/** Slide chữ trên nền xanh, hình vẽ bên phải (trên điện thoại hình vẽ nằm mờ phía sau chữ) */
+export function Slide({ children, art, tag }: { children: ReactNode; art: ReactNode; tag?: string }) {
   return (
     <div
       className={`${frame} grid items-center gap-6 overflow-hidden bg-[radial-gradient(120%_90%_at_85%_20%,#1d4a7a_0%,#12345a_45%,#0a2540_100%)] px-5 py-7 md:px-10 md:py-10 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:px-20`}
@@ -28,18 +17,9 @@ export function Slide({
         )}
         {children}
       </div>
-      {image && (
-        <div className="relative hidden aspect-square w-full max-w-[380px] justify-self-center overflow-hidden rounded-[28px] bg-white shadow-float lg:block">
-          <Image
-            src={image.src}
-            alt={image.alt}
-            fill
-            sizes="380px"
-            priority={priority}
-            className="object-contain p-4"
-          />
-        </div>
-      )}
+      <div className="pointer-events-none absolute -right-16 -bottom-10 w-[300px] opacity-25 lg:static lg:w-full lg:max-w-[440px] lg:justify-self-center lg:opacity-100">
+        {art}
+      </div>
     </div>
   );
 }
