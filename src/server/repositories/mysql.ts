@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import mysql, { type Pool, type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 import { catalogProducts, importedProducts } from "@/content/catalog";
+import { oldProducts } from "@/content/redirects";
 import { blocksToText } from "@/lib/content-text";
 import type {
   Banner,
@@ -88,6 +89,7 @@ async function migrate() {
       const [rows] = await conn.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
       if (Number(rows[0].n) === 0) await seed(conn, catalogProducts);
       else await refreshIntros(conn);
+      await hideOldProducts(conn);
     } finally {
       await conn.query("SELECT RELEASE_LOCK('lioa_seed')");
     }
@@ -97,6 +99,13 @@ async function migrate() {
 }
 
 const json = (value: unknown) => JSON.stringify(value);
+
+/** Ẩn sản phẩm đã bỏ: link của chúng chuyển hướng sang trang khác nên không được hiện trong danh sách */
+async function hideOldProducts(conn: PoolConnection) {
+  const slugs = Object.keys(oldProducts);
+  if (slugs.length === 0) return;
+  await conn.query("UPDATE products SET is_published = FALSE WHERE is_published AND slug IN (?)", [slugs]);
+}
 
 /** Thay bài giới thiệu cũ bằng bản viết lại. Bài đã sửa trong quản trị khác bản nhập nên được giữ nguyên. */
 async function refreshIntros(conn: PoolConnection) {

@@ -66,7 +66,10 @@ describe("chuyển hướng URL cũ", () => {
       "/san-pham/on-ap-3-pha-sh3-30kva-hang-ton-kho-gia-tot-giao-ngay",
     ));
   it("không đụng sản phẩm mới, URL lạ, URL mã hoá sai", () => {
-    for (const p of [...seedProducts, ...catalogProducts]) expect(resolveOldUrl(`/san-pham/${p.slug}`)).toBeNull();
+    for (const p of [...seedProducts, ...catalogProducts]) {
+      if (p.slug in oldProducts) continue;
+      expect(resolveOldUrl(`/san-pham/${p.slug}`)).toBeNull();
+    }
     expect(resolveOldUrl("/san-pham/khong-co")).toBeNull();
     expect(resolveOldUrl("/san-pham/constructor")).toBeNull();
     expect(resolveOldUrl("/%E0%A4%A")).toBeNull();
@@ -77,6 +80,7 @@ describe("chuyển hướng URL cũ", () => {
       const slug = url.pathname.split("/").at(-1);
       if (url.pathname.startsWith("/san-pham/")) {
         expect(catalogProducts.map((p) => p.slug)).toContain(slug);
+        expect(oldProducts, "không chuyển hướng hai lần").not.toHaveProperty(slug!);
       } else if (target !== "/") {
         expect(categories.map((c) => c.slug)).toContain(slug);
         if (url.search) {

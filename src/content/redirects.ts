@@ -3,10 +3,19 @@
  *
  * Sản phẩm: 104 sản phẩm cũ đã nhập sang với đúng slug cũ (npm run import:wp), nên
  * /san-pham/<slug>/ cũ mở thẳng trang mới, không cần khai báo. Slug cũ có emoji (⚡) tự
- * chuyển sang slug đã bỏ emoji. Khi xoá hẳn một sản phẩm, thêm slug của nó vào
- * `oldProducts` để trỏ về trang khác thay vì báo 404.
+ * chuyển sang slug đã bỏ emoji. Khi bỏ một sản phẩm (ví dụ bài trùng), thêm slug của nó vào
+ * `oldProducts`: link cũ trỏ về trang khác thay vì báo 404, và mỗi lần khởi động web tự ẩn
+ * sản phẩm đó (dữ liệu vẫn còn trong MySQL). Muốn bán lại thì xoá dòng ở đây trước, rồi bấm hiện
+ * trong trang quản trị.
  */
-export const oldProducts: Record<string, string> = {};
+export const oldProducts: Record<string, string> = {
+  // SP930, trùng ảnh và model với SP1118
+  "on-ap-lioa-1-pha-dri-10kva-hang-ton-kho-lua-chon-kinh-te-hieu-suat-dam-bao":
+    "/san-pham/on-ap-1-pha-dri-10kva-hang-da-qua-su-dung-on-dinh-nguon-dien-gia-tiet-kiem",
+  // SP1116, trùng ảnh và model với SP825
+  "on-ap-1-pha-dri-5kva-hang-sieu-luot-on-dinh-dien-ap-bao-ve-thiet-bi-gia-sieu-tot":
+    "/san-pham/on-ap-lioa-5kva-dri-5000-dai-90v-hang-ton-kho-the-he-1",
+};
 
 export const oldCategories: Record<string, string> = {
   "lioa-nhat-linh": "/",

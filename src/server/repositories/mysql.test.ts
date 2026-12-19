@@ -6,6 +6,7 @@
 import mysql from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { catalogProducts, importedProducts } from "@/content/catalog";
+import { oldProducts } from "@/content/redirects";
 import type { Order } from "@/lib/types";
 import { StockConflictError } from "./types";
 
@@ -43,8 +44,19 @@ describe.skipIf(!url)("MySQL", async () => {
 
   it("tự tạo bảng, nạp đủ sản phẩm và đọc ra giống hệt dữ liệu nạp", async () => {
     const products = await repo.mysqlRepositories.catalog.listProducts();
-    expect(products).toHaveLength(catalogProducts.length);
-    expect(products).toEqual(catalogProducts);
+    expect(products).toEqual(catalogProducts.filter((p) => !(p.slug in oldProducts)));
+  });
+
+  it("sản phẩm đã bỏ bị ẩn khi khởi động nhưng dữ liệu còn nguyên", async () => {
+    const { admin, catalog } = repo.mysqlRepositories;
+    const [slug] = Object.keys(oldProducts);
+    await admin.setProductPublished(slug, true);
+    await repo.closePool(); // lần đọc sau coi như web vừa khởi động lại
+    expect(await catalog.getProduct(slug)).toBeNull();
+    expect(await admin.getProductForEdit(slug)).toEqual({
+      product: catalogProducts.find((p) => p.slug === slug),
+      published: false,
+    });
   });
 
   it("thay bài giới thiệu WordPress cũ bằng bản viết lại, giữ bài đã sửa trong quản trị", async () => {

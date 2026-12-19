@@ -2,6 +2,7 @@ import "server-only";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { catalogProducts } from "@/content/catalog";
+import { oldProducts } from "@/content/redirects";
 import type { StoredOrder, StoredQuote } from "@/lib/types";
 import { ReadOnlyStoreError, type Repositories } from "./types";
 
@@ -33,14 +34,16 @@ async function readRecords<T>(file: string, limit: number): Promise<T[]> {
     .slice(0, limit);
 }
 
+const isPublished = (slug: string) => !Object.hasOwn(oldProducts, slug);
+
 const readOnly = async () => {
   throw new ReadOnlyStoreError();
 };
 
 export const localRepositories: Repositories = {
   catalog: {
-    listProducts: async () => catalogProducts,
-    getProduct: async (slug) => catalogProducts.find((p) => p.slug === slug) ?? null,
+    listProducts: async () => catalogProducts.filter((p) => isPublished(p.slug)),
+    getProduct: async (slug) => catalogProducts.find((p) => p.slug === slug && isPublished(slug)) ?? null,
   },
   orders: { create: (order) => appendRecord("orders.jsonl", order) },
   quotes: { create: (quote) => appendRecord("quotes.jsonl", quote) },
@@ -52,10 +55,10 @@ export const localRepositories: Repositories = {
       (await readRecords<StoredOrder>("orders.jsonl", limit)).map((o) => ({ ...o, status: "moi" as const })),
     listQuotes: async (limit = 200) =>
       (await readRecords<StoredQuote>("quotes.jsonl", limit)).map((q) => ({ ...q, status: "moi" as const })),
-    listAllProducts: async () => catalogProducts.map((product) => ({ product, published: true })),
+    listAllProducts: async () => catalogProducts.map((product) => ({ product, published: isPublished(product.slug) })),
     getProductForEdit: async (slug) => {
       const product = catalogProducts.find((p) => p.slug === slug);
-      return product ? { product, published: true } : null;
+      return product ? { product, published: isPublished(slug) } : null;
     },
     listMedia: async () => [],
     listBanners: async () => [],
