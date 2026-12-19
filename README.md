@@ -14,6 +14,8 @@ npm run dev        # http://localhost:4310
 | --- | --- |
 | `npm run build && npm start` | Build và chạy bản chính thức |
 | `npm test` | Test bộ lọc, giỏ hàng, số điện thoại, 301, feed |
+| `TEST_DATABASE_URL=mysql://… npx vitest run src/server/repositories` | Test MySQL (xoá sạch database đó, chỉ dùng database thử) |
+| `npm run import:wp` | Lấy lại sản phẩm, ảnh từ web WordPress cũ vào `src/content/catalog.json` |
 | `npm run typecheck`, `npm run lint` | Kiểm tra kiểu và lint |
 
 ## Sửa nội dung ở đâu
@@ -21,7 +23,8 @@ npm run dev        # http://localhost:4310
 | Muốn sửa | File |
 | --- | --- |
 | Số điện thoại, cửa hàng, MST, bảo hành, tài khoản ngân hàng, hạn flash sale, đánh giá Google | `src/content/site.ts` |
-| Sản phẩm, giá, tồn kho, ảnh, video, GLB (đến khi có MySQL) | `src/content/seed-products.ts` |
+| Sản phẩm, giá, tồn kho, ảnh, video, 3D, banner | Trang quản trị `/quan-tri` (cần MySQL) |
+| Dữ liệu sản phẩm ban đầu (nạp vào MySQL lần đầu) | `src/content/catalog.json`, sinh bởi `npm run import:wp` |
 | Danh mục và đoạn tư vấn cuối trang | `src/content/categories.ts` |
 | Landing quảng cáo `/lp/<keyword>` | `src/content/landings.ts` |
 | Câu hỏi thường gặp, chính sách | `src/content/faq.ts`, `src/content/policies.ts` |
@@ -41,18 +44,47 @@ Trong `site.ts`, mục nào đang là `null` thì giao diện tự ẩn hoặc d
 
 Thành công trả `{ ok: true, data }`, lỗi trả `{ ok: false, error, fieldErrors? }`. Giá luôn tính trên máy chủ.
 
-## Nối MySQL
+## Dữ liệu và MySQL
 
-Mọi truy cập dữ liệu đi qua `src/server/repositories`.
+Mọi truy cập dữ liệu đi qua `src/server/repositories`. Có `DATABASE_URL` (hoặc `DB_HOST`…) thì dùng MySQL, không có thì dùng bản cục bộ.
 
-1. Tạo database rồi chạy `db/schema.sql`.
-2. `npm i mysql2`, đặt `DATABASE_URL`.
-3. Viết `src/server/repositories/mysql.ts` theo interface trong `types.ts`.
-4. Đổi một dòng trong `src/server/repositories/index.ts`.
+- **MySQL / MariaDB**: lần đầu kết nối, web tự chạy `db/schema.sql` (chỉ `CREATE TABLE IF NOT EXISTS`, không xoá gì) và nếu bảng sản phẩm trống thì nạp `catalog.json`. Đặt hàng trừ tồn kho trong transaction; hết hàng giữa chừng thì báo khách và không tạo đơn. Huỷ đơn trong quản trị thì cộng lại tồn kho.
+- **Cục bộ** (khi chưa có MySQL): sản phẩm đọc từ `catalog.json`, đơn và báo giá ghi vào `.data/*.jsonl`, tồn kho không tự trừ, trang quản trị chỉ xem.
 
-Khi tạo đơn bằng MySQL, trừ tồn kho trong cùng transaction: `UPDATE product_variants SET stock = stock - ? WHERE sku = ? AND stock >= ?`.
+Sau khi đã có MySQL, chạy lại `npm run import:wp` không ghi đè dữ liệu trong database (chỉ dùng khi database còn trống).
 
-**Trước khi nối**, đơn hàng và báo giá ghi vào `.data/orders.jsonl` và `.data/quotes.jsonl`; tồn kho không tự trừ. Cách này cần máy chủ có ổ đĩa ghi được (VPS). Trên Vercel hoặc serverless, form sẽ báo lỗi cho khách.
+## Trang quản trị `/quan-tri`
+
+Đặt `ADMIN_PASSWORD` (≥ 12 ký tự). Sai 8 lần trong 15 phút thì khoá đăng nhập theo IP.
+
+| Mục | Làm được |
+| --- | --- |
+| Đơn hàng | Xem, đổi trạng thái. Huỷ đơn thì trả lại tồn kho |
+| Báo giá | Yêu cầu báo giá, gọi lại, thu mua; đổi trạng thái |
+| Sản phẩm | Giá, giá gạch, tồn kho, ảnh, ẩn hoặc hiện; bài giới thiệu, điểm nổi bật, ảnh 360°, ảnh bên trong, mô hình 3D GLB/USDZ, video (link YouTube hoặc file MP4 tải lên) |
+| Banner | Banner đầu trang chủ: ảnh máy tính và ảnh điện thoại, link, giờ bắt đầu và kết thúc, thứ tự |
+| Thư viện file | Tải ảnh (tự nén WebP), 3D, video; lấy đường dẫn |
+
+File tải lên lưu trong `MEDIA_DIR` và phát qua `/media/…`. Giới hạn: ảnh 20 MB, 3D 80 MB, video 300 MB.
+
+## Báo đơn mới
+
+Có đơn hoặc yêu cầu báo giá thì gửi email (SMTP) và/hoặc Telegram, xem `.env.example`. Gửi sau khi đã trả lời khách nên không làm chậm form. Chưa cấu hình thì chỉ ghi log.
+
+## Đưa lên Hostinger (Node.js)
+
+1. hPanel → Websites → site Node.js → Deployments: nối repo GitHub, nhánh `main`. Lệnh build `npm run build`, lệnh chạy `npm start`, Node 20 trở lên.
+2. Databases → tạo MySQL database và user. Ghi lại tên database, user, mật khẩu.
+3. Tạo thư mục chứa file tải lên ngoài thư mục code, ví dụ `/home/<tài khoản>/lioa-media` (File Manager hoặc SSH).
+4. Deployments → Environment variables, thêm:
+   - `NEXT_PUBLIC_SITE_URL` (địa chỉ web hiện tại; đổi khi chuyển tên miền), `NEXT_PUBLIC_GTM_ID`
+   - `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
+   - `ADMIN_PASSWORD`, `MEDIA_DIR`
+   - SMTP và Telegram nếu dùng
+5. Deploy lại. Biến `NEXT_PUBLIC_*` được gắn vào lúc build, đổi biến này phải build lại.
+6. Mở `/quan-tri`, đăng nhập, kiểm tra danh sách sản phẩm. Đặt thử một đơn để xem tồn kho trừ và tin báo về.
+
+Chuyển tên miền lioacu.com từ WordPress sang: trỏ tên miền vào site Node.js, đổi `NEXT_PUBLIC_SITE_URL`, build lại. Đường dẫn sản phẩm giữ nguyên slug cũ; slug có emoji hoặc chữ hoa được 301 về bản đã làm sạch, danh mục cũ 301 theo `src/content/redirects.ts`.
 
 ## Google Ads
 

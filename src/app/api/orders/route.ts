@@ -3,7 +3,9 @@ import { orderSchema } from "@/lib/schemas";
 import type { Order } from "@/lib/types";
 import { priceCart } from "@/server/cart";
 import { fail, isRateLimited, ok, parseBody } from "@/server/http";
-import { db } from "@/server/repositories";
+import { after } from "next/server";
+import { notifyStaff, orderMessage } from "@/server/notify";
+import { db, StockConflictError } from "@/server/repositories";
 
 /** Bỏ các ký tự dễ đọc nhầm qua điện thoại (0/O, 1/I/L) */
 const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -50,8 +52,15 @@ export async function POST(request: Request) {
   try {
     await db.orders.create(order);
   } catch (error) {
+    if (error instanceof StockConflictError) {
+      // Khách khác vừa mua hết máy này giữa lúc tính giá và lúc lưu
+      return fail(409, "Giá hoặc tồn kho vừa thay đổi. Vui lòng xem lại giỏ hàng rồi đặt lại.", {
+        cart: await priceCart(data.items, data.coupon),
+      });
+    }
     console.error("Không lưu được đơn hàng", error);
     return fail(500, "Chưa gửi được đơn hàng. Vui lòng thử lại hoặc gọi hotline để đặt.");
   }
+  after(() => notifyStaff(orderMessage(order)));
   return ok({ code: order.code, total: order.total, payment: order.payment }, 201);
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { categories } from "@/content/categories";
+import { catalogProducts } from "@/content/catalog";
 import { oldCategories, oldProducts } from "@/content/redirects";
-import { seedProducts } from "@/content/seed-products";
+import { seedProducts } from "@/test/sample-products";
 import { recommendCapacity } from "./capacity";
 import { applyFilters, emptyFilters, parseFilters, writeFilters } from "./filters";
 import { formatShortVnd, formatVnd } from "./format";
@@ -33,7 +34,8 @@ it("định dạng tiền", () => {
 
 describe("bộ lọc", () => {
   it("đọc và ghi URL khớp nhau, giữ gclid", () => {
-    const query = "kva=7.5&tinh-trang=sieu-luot%2Cloai-a&dien-ap=90&dong=DRI&gia-tu=2000000&con-hang=1&sap-xep=gia-tang";
+    const query =
+      "kva=7.5&tinh-trang=sieu-luot%2Cloai-a&dien-ap=90&dong=DRI&gia-tu=2000000&con-hang=1&sap-xep=gia-tang";
     const filters = parseFilters(new URLSearchParams(query));
     const written = writeFilters(filters, new URLSearchParams("gclid=abc"));
     expect(written.get("gclid")).toBe("abc");
@@ -48,7 +50,10 @@ describe("bộ lọc", () => {
   });
   it("sắp xếp không làm đổi mảng gốc", () => {
     const before = items.map((i) => i.sku);
-    const prices = applyFilters(items, { ...emptyFilters, sort: "gia-tang" }).map((i) => i.price);
+    const prices = applyFilters(items, {
+      ...emptyFilters,
+      sort: "gia-tang",
+    }).map((i) => i.price);
     expect(prices).toEqual([...prices].sort((a, b) => a - b));
     expect(items.map((i) => i.sku)).toEqual(before);
   });
@@ -56,13 +61,11 @@ describe("bộ lọc", () => {
 
 describe("chuyển hướng URL cũ", () => {
   it("nhận slug có emoji đã mã hoá", () =>
-    expect(
-      resolveOldUrl(
-        "/san-pham/%e2%9a%a1-on-ap-3-pha-sh3-30kva-hang-ton-kho-gia-tot-giao-ngay-%e2%9a%a1/",
-      ),
-    ).toBe("/san-pham/on-ap-lioa-3-pha-sh3-30kva"));
+    expect(resolveOldUrl("/san-pham/%e2%9a%a1-on-ap-3-pha-sh3-30kva-hang-ton-kho-gia-tot-giao-ngay-%e2%9a%a1/")).toBe(
+      "/san-pham/on-ap-3-pha-sh3-30kva-hang-ton-kho-gia-tot-giao-ngay",
+    ));
   it("không đụng sản phẩm mới, URL lạ, URL mã hoá sai", () => {
-    for (const p of seedProducts) expect(resolveOldUrl(`/san-pham/${p.slug}`)).toBeNull();
+    for (const p of [...seedProducts, ...catalogProducts]) expect(resolveOldUrl(`/san-pham/${p.slug}`)).toBeNull();
     expect(resolveOldUrl("/san-pham/khong-co")).toBeNull();
     expect(resolveOldUrl("/san-pham/constructor")).toBeNull();
     expect(resolveOldUrl("/%E0%A4%A")).toBeNull();
@@ -72,7 +75,7 @@ describe("chuyển hướng URL cũ", () => {
       const url = new URL(target, "https://x.vn");
       const slug = url.pathname.split("/").at(-1);
       if (url.pathname.startsWith("/san-pham/")) {
-        expect(seedProducts.map((p) => p.slug)).toContain(slug);
+        expect(catalogProducts.map((p) => p.slug)).toContain(slug);
       } else if (target !== "/") {
         expect(categories.map((c) => c.slug)).toContain(slug);
         if (url.search) {
@@ -86,7 +89,11 @@ describe("chuyển hướng URL cũ", () => {
 
 describe("tính công suất", () => {
   it("nhân 1,5 cho tải thường, 2 cho động cơ", () => {
-    expect(recommendCapacity({ heater: 1 })).toEqual({ totalWatts: 2500, neededKva: 3.75, size: 5 });
+    expect(recommendCapacity({ heater: 1 })).toEqual({
+      totalWatts: 2500,
+      neededKva: 3.75,
+      size: 5,
+    });
     expect(recommendCapacity({ "ac-12": 2 }).neededKva).toBe(4.8);
   });
   it("vượt dải 1 pha thì trả null", () => expect(recommendCapacity({ heater: 20 }).size).toBeNull());
@@ -110,9 +117,21 @@ describe("đơn hàng", () => {
   it("báo mọi ô sai cùng một lượt", () =>
     expect(paths({ ...base, name: "", phone: "1", method: "delivery" })).toEqual(["name", "phone", "address"]));
   it("từ chối số lượng âm và MST sai", () => {
-    expect(paths({ ...base, method: "pickup", storeId: "ha-dong", items: [{ sku: "a", qty: -1 }] })).toEqual(["items.0.qty"]);
     expect(
-      paths({ ...base, method: "pickup", storeId: "ha-dong", invoice: { companyName: "ABC", taxCode: "12" } }),
+      paths({
+        ...base,
+        method: "pickup",
+        storeId: "ha-dong",
+        items: [{ sku: "a", qty: -1 }],
+      }),
+    ).toEqual(["items.0.qty"]);
+    expect(
+      paths({
+        ...base,
+        method: "pickup",
+        storeId: "ha-dong",
+        invoice: { companyName: "ABC", taxCode: "12" },
+      }),
     ).toEqual(["invoice.taxCode"]);
   });
 });
@@ -122,7 +141,11 @@ describe("Merchant feed", () => {
   it("ghi đúng tình trạng, giá giảm và thoát ký tự", () => {
     const p = seedProducts.find((x) => x.slug === "on-ap-lioa-drii-7-5kva")!;
     const xml = buildMerchantFeed([
-      { ...p, description: "A & B", variants: [{ ...p.variants[0], images: [{ src: "/a.jpg", alt: "" }] }] },
+      {
+        ...p,
+        description: "A & B",
+        variants: [{ ...p.variants[0], images: [{ src: "/a.jpg", alt: "" }] }],
+      },
     ]);
     expect(xml).toContain("<g:condition>used</g:condition>");
     expect(xml).toContain("<g:price>3800000 VND</g:price><g:sale_price>3500000 VND</g:sale_price>");

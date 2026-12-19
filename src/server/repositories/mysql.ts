@@ -1,0 +1,516 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import mysql, { type Pool, type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
+import { catalogProducts } from "@/content/catalog";
+import type {
+  Banner,
+  ConditionId,
+  Order,
+  OrderStatus,
+  Product,
+  ProductVideo,
+  QuoteStatus,
+  StoredOrder,
+  StoredQuote,
+} from "@/lib/types";
+import { StockConflictError, type MediaRecord, type Repositories } from "./types";
+
+/**
+ * MySQL 8 / MariaDB 10.6+. Kết nối bằng DATABASE_URL, hoặc DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME.
+ * Trên Hostinger, host là 127.0.0.1 (không dùng "localhost": có thể ra IPv6 và bị từ chối).
+ *
+ * Lần đầu kết nối, web tự chạy db/schema.sql (bỏ qua bảng đã có) và nạp src/content/catalog.json
+ * nếu bảng sản phẩm còn trống. Sau đó mọi thay đổi sản phẩm làm ở trang quản trị.
+ */
+
+export function mysqlConfigured() {
+  return Boolean(process.env.DATABASE_URL || process.env.DB_HOST);
+}
+
+function createPool(): Pool {
+  const common = {
+    connectionLimit: 5,
+    // Giờ lưu và đọc theo UTC; DATETIME trả về chuỗi để không lệch múi giờ
+    timezone: "Z",
+    dateStrings: true,
+    decimalNumbers: true,
+    charset: "utf8mb4_unicode_ci",
+  } as const;
+  if (process.env.DATABASE_URL) return mysql.createPool({ uri: process.env.DATABASE_URL, ...common });
+  return mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    ...common,
+  });
+}
+
+// Giữ một pool qua các lần Next nạp lại module khi dev
+const globalForDb = globalThis as unknown as { lioaPool?: Pool; lioaReady?: Promise<void> };
+
+function pool() {
+  globalForDb.lioaPool ??= createPool();
+  return globalForDb.lioaPool;
+}
+
+async function ready() {
+  globalForDb.lioaReady ??= migrate().catch((error) => {
+    globalForDb.lioaReady = undefined;
+    throw error;
+  });
+  await globalForDb.lioaReady;
+  return pool();
+}
+
+// ---------- tạo bảng, nạp dữ liệu đầu ----------
+
+async function schemaStatements() {
+  const sql = await readFile(path.join(process.cwd(), "db/schema.sql"), "utf8");
+  return sql
+    .replace(/^\s*--.*$/gm, "")
+    .split(/;\s*$/m)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+async function migrate() {
+  const conn = await pool().getConnection();
+  try {
+    for (const statement of await schemaStatements()) await conn.query(statement);
+    // Khoá để hai tiến trình khởi động cùng lúc không nạp trùng
+    await conn.query("SELECT GET_LOCK('lioa_seed', 30)");
+    try {
+      const [rows] = await conn.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
+      if (Number(rows[0].n) === 0) await seed(conn, catalogProducts);
+    } finally {
+      await conn.query("SELECT RELEASE_LOCK('lioa_seed')");
+    }
+  } finally {
+    conn.release();
+  }
+}
+
+const json = (value: unknown) => JSON.stringify(value);
+
+export async function seed(conn: PoolConnection, products: Product[]) {
+  await conn.beginTransaction();
+  try {
+    for (const [i, p] of products.entries()) {
+      const [res] = await conn.execute<ResultSetHeader>(
+        `INSERT INTO products (slug, name, short_name, headline, model, brand, series, category_slug, phase, kva,
+           input_min, input_max, output_voltage, winding, dimensions, weight_kg, highlights, suitable_for, description,
+           body, model_glb, model_usdz, spin_frames, interior_images, is_published, sort_order)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,TRUE,?)`,
+        [
+          p.slug, p.name, p.shortName, p.headline, p.model, p.brand, p.series, p.categorySlug, p.phase, p.kva,
+          p.inputMin, p.inputMax, p.output, p.winding, p.dimensions, p.weightKg, json(p.highlights),
+          json(p.suitableFor), p.description, json(p.body), p.model3d?.glb ?? null, p.model3d?.usdz ?? null,
+          json(p.spinFrames), json(p.interiorImages), i,
+        ],
+      );
+      await insertVariants(conn, res.insertId, p);
+      await replaceVideos(conn, res.insertId, p.videos);
+    }
+    await conn.commit();
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  }
+}
+
+async function insertVariants(conn: PoolConnection, productId: number, p: Product) {
+  for (const [j, v] of p.variants.entries()) {
+    const [res] = await conn.execute<ResultSetHeader>(
+      `INSERT INTO product_variants (product_id, sku, item_condition, price, compare_at_price, stock, is_clearance,
+         images, inspection, sort_order) VALUES (?,?,?,?,?,?,?,?,?,?)`,
+      [productId, v.sku, v.condition, v.price, v.compareAtPrice, v.stock, v.clearance, json(v.images), json(v.inspection), j],
+    );
+    for (const s of v.storeStock) {
+      await conn.execute("INSERT INTO variant_store_stock (variant_id, store_id, qty) VALUES (?,?,?)", [
+        res.insertId,
+        s.storeId,
+        s.qty,
+      ]);
+    }
+  }
+}
+
+async function replaceVideos(conn: PoolConnection, productId: number, videos: ProductVideo[]) {
+  await conn.execute("DELETE FROM product_videos WHERE product_id = ?", [productId]);
+  for (const [k, v] of videos.entries()) {
+    await conn.execute(
+      `INSERT INTO product_videos (product_id, youtube_id, video_src, poster, title, duration, upload_date, sort_order)
+       VALUES (?,?,?,?,?,?,?,?)`,
+      [productId, v.youtubeId, v.src, v.poster, v.title, v.duration, v.uploadDate.slice(0, 10), k],
+    );
+  }
+}
+
+// ---------- đọc ----------
+
+/** MariaDB trả cột JSON dạng chuỗi, MySQL trả sẵn object */
+function parseJson<T>(value: unknown): T {
+  return (typeof value === "string" ? JSON.parse(value) : value) as T;
+}
+
+const toIso = (value: string) => `${value.replace(" ", "T")}Z`;
+const toDb = (iso: string) => iso.slice(0, 19).replace("T", " ");
+const num = (value: unknown) => (value == null ? null : Number(value));
+
+async function loadProducts(where: string, params: unknown[]) {
+  const db = await ready();
+  const [rows] = await db.query<RowDataPacket[]>(
+    `SELECT * FROM products WHERE ${where} ORDER BY sort_order, id`,
+    params,
+  );
+  if (rows.length === 0) return [];
+  const ids = rows.map((r) => r.id as number);
+  const [[variants], [stock], [videos]] = await Promise.all([
+    db.query<RowDataPacket[]>("SELECT * FROM product_variants WHERE product_id IN (?) ORDER BY sort_order, id", [ids]),
+    db.query<RowDataPacket[]>(
+      `SELECT s.* FROM variant_store_stock s JOIN product_variants v ON v.id = s.variant_id
+       WHERE v.product_id IN (?) ORDER BY s.store_id`,
+      [ids],
+    ),
+    db.query<RowDataPacket[]>("SELECT * FROM product_videos WHERE product_id IN (?) ORDER BY sort_order, id", [ids]),
+  ]);
+
+  return rows.map((r) => {
+    const product: Product = {
+      slug: r.slug,
+      name: r.name,
+      shortName: r.short_name,
+      headline: r.headline,
+      model: r.model,
+      brand: r.brand,
+      series: r.series,
+      categorySlug: r.category_slug,
+      phase: r.phase as Product["phase"],
+      kva: num(r.kva),
+      inputMin: r.input_min,
+      inputMax: r.input_max,
+      output: r.output_voltage,
+      winding: r.winding,
+      dimensions: r.dimensions,
+      weightKg: num(r.weight_kg),
+      highlights: parseJson(r.highlights),
+      suitableFor: parseJson(r.suitable_for),
+      description: r.description,
+      body: parseJson(r.body),
+      videos: videos
+        .filter((v) => v.product_id === r.id)
+        .map((v) => ({
+          youtubeId: v.youtube_id,
+          src: v.video_src,
+          poster: v.poster,
+          title: v.title,
+          duration: v.duration,
+          uploadDate: String(v.upload_date).slice(0, 10),
+        })),
+      model3d: r.model_glb ? { glb: r.model_glb, usdz: r.model_usdz } : null,
+      spinFrames: parseJson(r.spin_frames),
+      interiorImages: parseJson(r.interior_images),
+      variants: variants
+        .filter((v) => v.product_id === r.id)
+        .map((v) => ({
+          sku: v.sku,
+          condition: v.item_condition as ConditionId,
+          price: Number(v.price),
+          compareAtPrice: num(v.compare_at_price),
+          stock: num(v.stock),
+          clearance: Boolean(v.is_clearance),
+          storeStock: stock.filter((s) => s.variant_id === v.id).map((s) => ({ storeId: s.store_id, qty: s.qty })),
+          images: parseJson(v.images),
+          inspection: parseJson(v.inspection),
+        })),
+    };
+    return { product, published: Boolean(r.is_published) };
+  });
+}
+
+async function loadOrders(limit: number): Promise<StoredOrder[]> {
+  const db = await ready();
+  const [orders] = await db.query<RowDataPacket[]>("SELECT * FROM orders ORDER BY created_at DESC, id DESC LIMIT ?", [
+    limit,
+  ]);
+  if (orders.length === 0) return [];
+  const [items] = await db.query<RowDataPacket[]>("SELECT * FROM order_items WHERE order_id IN (?) ORDER BY id", [
+    orders.map((o) => o.id),
+  ]);
+  return orders.map((o) => ({
+    code: o.code,
+    status: o.status as OrderStatus,
+    createdAt: toIso(o.created_at),
+    customer: { name: o.customer_name, phone: o.customer_phone, address: o.address, province: o.province, note: o.note },
+    fulfilment: { method: o.method, storeId: o.store_id },
+    payment: o.payment,
+    invoice: o.invoice_company ? { companyName: o.invoice_company, taxCode: o.invoice_tax_code } : null,
+    lines: items
+      .filter((i) => i.order_id === o.id)
+      .map((i) => ({ sku: i.sku, name: i.name, qty: i.qty, unitPrice: Number(i.unit_price) })),
+    subtotal: Number(o.subtotal),
+    discount: Number(o.discount),
+    coupon: o.coupon_code,
+    total: Number(o.total),
+  }));
+}
+
+// ---------- ghi ----------
+
+async function transaction<T>(work: (conn: PoolConnection) => Promise<T>) {
+  const conn = await (await ready()).getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await work(conn);
+    await conn.commit();
+    return result;
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
+  }
+}
+
+async function createOrder(order: Order) {
+  await transaction(async (conn) => {
+    for (const line of order.lines) {
+      // stock NULL = chưa chốt số lượng: giữ nguyên NULL. Có số thì chỉ trừ khi còn đủ.
+      const [res] = await conn.execute<ResultSetHeader>(
+        `UPDATE product_variants v JOIN products p ON p.id = v.product_id
+         SET v.stock = v.stock - ?
+         WHERE v.sku = ? AND p.is_published AND (v.stock IS NULL OR v.stock >= ?)`,
+        [line.qty, line.sku, line.qty],
+      );
+      if (res.affectedRows === 0) throw new StockConflictError(line.sku);
+    }
+    const [res] = await conn.execute<ResultSetHeader>(
+      `INSERT INTO orders (code, customer_name, customer_phone, address, province, note, method, store_id, payment,
+         invoice_company, invoice_tax_code, subtotal, discount, coupon_code, total, created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [
+        order.code, order.customer.name, order.customer.phone, order.customer.address, order.customer.province,
+        order.customer.note, order.fulfilment.method, order.fulfilment.storeId, order.payment,
+        order.invoice?.companyName ?? null, order.invoice?.taxCode ?? null, order.subtotal, order.discount,
+        order.coupon, order.total, toDb(order.createdAt),
+      ],
+    );
+    for (const line of order.lines) {
+      await conn.execute("INSERT INTO order_items (order_id, sku, name, qty, unit_price) VALUES (?,?,?,?,?)", [
+        res.insertId,
+        line.sku,
+        line.name,
+        line.qty,
+        line.unitPrice,
+      ]);
+    }
+  });
+}
+
+async function setOrderStatus(code: string, status: OrderStatus) {
+  await transaction(async (conn) => {
+    const [rows] = await conn.execute<RowDataPacket[]>("SELECT id, status FROM orders WHERE code = ? FOR UPDATE", [code]);
+    const order = rows[0];
+    if (!order) throw new Error(`Không có đơn ${code}`);
+    if (order.status === status) return;
+    if (order.status === "da-huy") throw new Error("Đơn đã huỷ không mở lại được. Hãy tạo đơn mới.");
+    if (status === "da-huy") {
+      // Trả lại hàng vào kho; máy chưa chốt số lượng (NULL) thì giữ nguyên
+      await conn.execute(
+        `UPDATE product_variants v JOIN order_items i ON i.sku = v.sku
+         SET v.stock = v.stock + i.qty WHERE i.order_id = ? AND v.stock IS NOT NULL`,
+        [order.id],
+      );
+    }
+    await conn.execute("UPDATE orders SET status = ? WHERE id = ?", [status, order.id]);
+  });
+}
+
+async function productId(conn: PoolConnection, slug: string) {
+  const [rows] = await conn.execute<RowDataPacket[]>("SELECT id FROM products WHERE slug = ? FOR UPDATE", [slug]);
+  if (!rows[0]) throw new Error(`Không có sản phẩm ${slug}`);
+  return rows[0].id as number;
+}
+
+function bannerRow(r: RowDataPacket): Banner {
+  return {
+    id: r.id,
+    title: r.title,
+    imageDesktop: r.image_desktop,
+    imageMobile: r.image_mobile,
+    link: r.link,
+    startsAt: r.starts_at ? toIso(r.starts_at) : null,
+    endsAt: r.ends_at ? toIso(r.ends_at) : null,
+    active: Boolean(r.is_active),
+    sortOrder: r.sort_order,
+  };
+}
+
+function mediaRow(r: RowDataPacket): MediaRecord {
+  return {
+    id: r.id,
+    kind: r.kind,
+    path: r.path,
+    mime: r.mime,
+    sizeBytes: Number(r.size_bytes),
+    originalName: r.original_name,
+    createdAt: toIso(r.created_at),
+  };
+}
+
+export const mysqlRepositories: Repositories = {
+  catalog: {
+    listProducts: async () => (await loadProducts("is_published", [])).map((p) => p.product),
+    getProduct: async (slug) => (await loadProducts("is_published AND slug = ?", [slug]))[0]?.product ?? null,
+  },
+  orders: { create: createOrder },
+  quotes: {
+    create: async (q) => {
+      const db = await ready();
+      await db.execute(
+        `INSERT INTO quote_requests (id, kind, phone, name, phase, capacity, province, product_sku, note, source, created_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+        [q.id, q.kind, q.phone, q.name, q.phase, q.capacity, q.province, q.productSku, q.note, q.source, toDb(q.createdAt)],
+      );
+    },
+  },
+  coupons: {
+    findByCode: async (code) => {
+      const db = await ready();
+      const [rows] = await db.execute<RowDataPacket[]>("SELECT * FROM coupons WHERE code = ?", [code]);
+      const c = rows[0];
+      if (!c) return null;
+      return {
+        code: c.code,
+        type: c.type,
+        value: Number(c.value),
+        minSubtotal: Number(c.min_subtotal),
+        expiresAt: c.expires_at ? toIso(c.expires_at) : null,
+      };
+    },
+  },
+  banners: {
+    listLive: async (now = new Date()) => {
+      const db = await ready();
+      const t = toDb(now.toISOString());
+      const [rows] = await db.query<RowDataPacket[]>(
+        `SELECT * FROM banners WHERE is_active AND (starts_at IS NULL OR starts_at <= ?)
+         AND (ends_at IS NULL OR ends_at > ?) ORDER BY sort_order, id`,
+        [t, t],
+      );
+      return rows.map(bannerRow);
+    },
+  },
+  admin: {
+    writable: true,
+    listOrders: (limit = 200) => loadOrders(limit),
+    setOrderStatus,
+    listQuotes: async (limit = 200) => {
+      const db = await ready();
+      const [rows] = await db.query<RowDataPacket[]>("SELECT * FROM quote_requests ORDER BY created_at DESC LIMIT ?", [
+        limit,
+      ]);
+      return rows.map(
+        (r): StoredQuote => ({
+          id: r.id,
+          status: r.status as QuoteStatus,
+          createdAt: toIso(r.created_at),
+          kind: r.kind,
+          phone: r.phone,
+          name: r.name,
+          phase: r.phase,
+          capacity: r.capacity,
+          province: r.province,
+          productSku: r.product_sku,
+          note: r.note,
+          source: r.source,
+        }),
+      );
+    },
+    setQuoteStatus: async (id, status) => {
+      const db = await ready();
+      await db.execute("UPDATE quote_requests SET status = ? WHERE id = ?", [status, id]);
+    },
+    listAllProducts: () => loadProducts("TRUE", []),
+    getProductForEdit: async (slug) => (await loadProducts("slug = ?", [slug]))[0] ?? null,
+    updateVariant: async (sku, u) => {
+      const db = await ready();
+      const [res] = await db.execute<ResultSetHeader>(
+        "UPDATE product_variants SET price = ?, compare_at_price = ?, stock = ?, images = ? WHERE sku = ?",
+        [u.price, u.compareAtPrice, u.stock, json(u.images), sku],
+      );
+      if (res.affectedRows === 0) throw new Error(`Không có mã ${sku}`);
+    },
+    updateProductContent: (slug, u) =>
+      transaction(async (conn) => {
+        const id = await productId(conn, slug);
+        await conn.execute(
+          `UPDATE products SET name = ?, short_name = ?, headline = ?, description = ?, body = ?, highlights = ?,
+             suitable_for = ?, model_glb = ?, model_usdz = ?, spin_frames = ?, interior_images = ? WHERE id = ?`,
+          [
+            u.name, u.shortName, u.headline, u.description, json(u.body), json(u.highlights), json(u.suitableFor),
+            u.model3d?.glb ?? null, u.model3d?.usdz ?? null, json(u.spinFrames), json(u.interiorImages), id,
+          ],
+        );
+        await replaceVideos(conn, id, u.videos);
+      }),
+    setProductPublished: async (slug, published) => {
+      const db = await ready();
+      await db.execute("UPDATE products SET is_published = ? WHERE slug = ?", [published, slug]);
+    },
+    addMedia: async (m) => {
+      const db = await ready();
+      const [res] = await db.execute<ResultSetHeader>(
+        "INSERT INTO media (kind, path, mime, size_bytes, original_name, created_at) VALUES (?,?,?,?,?,?)",
+        [m.kind, m.path, m.mime, m.sizeBytes, m.originalName, toDb(m.createdAt)],
+      );
+      return { ...m, id: res.insertId };
+    },
+    listMedia: async (kind, limit = 200) => {
+      const db = await ready();
+      const [rows] = kind
+        ? await db.query<RowDataPacket[]>("SELECT * FROM media WHERE kind = ? ORDER BY id DESC LIMIT ?", [kind, limit])
+        : await db.query<RowDataPacket[]>("SELECT * FROM media ORDER BY id DESC LIMIT ?", [limit]);
+      return rows.map(mediaRow);
+    },
+    listBanners: async () => {
+      const db = await ready();
+      const [rows] = await db.query<RowDataPacket[]>("SELECT * FROM banners ORDER BY sort_order, id");
+      return rows.map(bannerRow);
+    },
+    saveBanner: async (b) => {
+      const db = await ready();
+      const values = [
+        b.title, b.imageDesktop, b.imageMobile, b.link, b.startsAt && toDb(b.startsAt), b.endsAt && toDb(b.endsAt),
+        b.active, b.sortOrder,
+      ];
+      if (b.id == null) {
+        await db.execute(
+          `INSERT INTO banners (title, image_desktop, image_mobile, link, starts_at, ends_at, is_active, sort_order)
+           VALUES (?,?,?,?,?,?,?,?)`,
+          values,
+        );
+      } else {
+        await db.execute(
+          `UPDATE banners SET title = ?, image_desktop = ?, image_mobile = ?, link = ?, starts_at = ?, ends_at = ?,
+             is_active = ?, sort_order = ? WHERE id = ?`,
+          [...values, b.id],
+        );
+      }
+    },
+    deleteBanner: async (id) => {
+      const db = await ready();
+      await db.execute("DELETE FROM banners WHERE id = ?", [id]);
+    },
+  },
+};
+
+/** Đóng kết nối (dùng trong script và test) */
+export async function closePool() {
+  await globalForDb.lioaPool?.end();
+  globalForDb.lioaPool = undefined;
+  globalForDb.lioaReady = undefined;
+}

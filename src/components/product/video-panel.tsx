@@ -7,14 +7,17 @@ import { Icon } from "@/components/ui/icons";
 import type { ProductVideo } from "@/lib/types";
 
 /** PT2M45S → 2:45 */
-function clock(duration: string) {
+function clock(duration: string | null) {
+  if (!duration) return "";
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(duration);
   if (!m) return "";
   const [, h, min = "0", s = "0"] = m;
   return h ? `${h}:${min.padStart(2, "0")}:${s.padStart(2, "0")}` : `${min}:${s.padStart(2, "0")}`;
 }
 
-/** YouTube dạng lite: chỉ tải trình phát sau khi khách bấm */
+const videoKey = (v: ProductVideo) => v.youtubeId ?? v.src ?? v.title;
+
+/** YouTube dạng lite và file tải lên đều chỉ tải video sau khi khách bấm */
 export function VideoPanel({ videos }: { videos: ProductVideo[] }) {
   const [current, setCurrent] = useState(videos[0]);
   const [playing, setPlaying] = useState(false);
@@ -39,7 +42,19 @@ export function VideoPanel({ videos }: { videos: ProductVideo[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-white p-3 lg:p-4">
       <div className="relative aspect-video overflow-hidden rounded-xl bg-navy">
-        {playing ? (
+        {current.src ? (
+          <video
+            key={current.src}
+            src={current.src}
+            poster={current.poster ?? undefined}
+            controls
+            playsInline
+            preload="none"
+            autoPlay={playing}
+            title={current.title}
+            className="absolute inset-0 size-full"
+          />
+        ) : playing ? (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${current.youtubeId}?autoplay=1&rel=0`}
             title={current.title}
@@ -70,7 +85,7 @@ export function VideoPanel({ videos }: { videos: ProductVideo[] }) {
       {videos.length > 1 && (
         <ul className="grid gap-1.5 sm:grid-cols-2">
           {videos.map((v) => (
-            <li key={v.youtubeId}>
+            <li key={videoKey(v)}>
               <button
                 type="button"
                 aria-pressed={v === current}

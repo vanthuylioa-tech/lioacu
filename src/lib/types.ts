@@ -25,13 +25,24 @@ export interface Variant {
   inspection: InspectionItem[];
 }
 
+/** Video YouTube, hoặc file tải lên trang quản trị (lưu trong MEDIA_DIR, phát qua /media/…) */
 export interface ProductVideo {
-  youtubeId: string;
+  youtubeId: string | null;
+  /** File tải lên, ví dụ /media/video/test-tai-dri-10kva.mp4 */
+  src: string | null;
+  /** Ảnh bìa của file tải lên. YouTube tự có ảnh bìa. */
+  poster: string | null;
   title: string;
   /** ISO 8601, ví dụ PT2M45S */
-  duration: string;
+  duration: string | null;
   uploadDate: string;
 }
+
+/** Mô tả dài, chỉ giữ chữ: không có HTML nên hiển thị an toàn */
+export type ContentBlock =
+  | { type: "heading"; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "list"; items: string[] };
 
 export interface Product {
   slug: string;
@@ -39,7 +50,8 @@ export interface Product {
   shortName: string;
   headline: string;
   model: string;
-  brand: "LIOA" | "Standa";
+  /** LIOA, Standa, Ruler… */
+  brand: string;
   series: string;
   categorySlug: string;
   phase: Phase | null;
@@ -53,6 +65,8 @@ export interface Product {
   highlights: string[];
   suitableFor: string[];
   description: string;
+  /** Bài giới thiệu chi tiết dưới phần thông số */
+  body: ContentBlock[];
   videos: ProductVideo[];
   model3d: { glb: string; usdz: string | null } | null;
   /** Ảnh xoay 360°, theo thứ tự góc chụp */
@@ -128,6 +142,19 @@ export interface Order {
   total: number;
 }
 
+export type OrderStatus = "moi" | "da-xac-nhan" | "dang-giao" | "hoan-tat" | "da-huy";
+
+/** Đơn đã lưu, kèm trạng thái xử lý (trang quản trị) */
+export interface StoredOrder extends Order {
+  status: OrderStatus;
+}
+
+export type QuoteStatus = "moi" | "da-goi" | "chot" | "bo";
+
+export interface StoredQuote extends QuoteRequest {
+  status: QuoteStatus;
+}
+
 export interface QuoteRequest {
   id: string;
   createdAt: string;
@@ -149,4 +176,17 @@ export interface Coupon {
   value: number;
   minSubtotal: number;
   expiresAt: string | null;
+}
+
+/** Banner quảng cáo ở đầu trang chủ */
+export interface Banner {
+  id: number;
+  title: string;
+  imageDesktop: string;
+  imageMobile: string | null;
+  link: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+  active: boolean;
+  sortOrder: number;
 }

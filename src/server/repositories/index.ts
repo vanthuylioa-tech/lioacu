@@ -1,14 +1,12 @@
 import "server-only";
 import { localRepositories } from "./local";
+import { mysqlConfigured, mysqlRepositories } from "./mysql";
 import type { Repositories } from "./types";
 
 /**
- * Điểm duy nhất quyết định dữ liệu lấy từ đâu.
- *
- * Nối MySQL:
- *  1. Chạy db/schema.sql.
- *  2. Viết ./mysql.ts export `mysqlRepositories: Repositories` (cùng interface trong ./types.ts).
- *  3. Đổi dòng dưới thành `mysqlRepositories`.
- * Trang, API, sitemap và feed đều đi qua đây nên không phải sửa gì thêm.
+ * Điểm duy nhất quyết định dữ liệu lấy từ đâu: có DATABASE_URL (hoặc DB_HOST) thì dùng MySQL,
+ * không có thì dùng bản tạm (sản phẩm từ src/content/catalog.json, đơn ghi vào .data/).
+ * Trang, API, sitemap và feed đều đi qua đây.
  */
-export const db: Repositories = localRepositories;
+export const db: Repositories = mysqlConfigured() ? mysqlRepositories : localRepositories;
+export { ReadOnlyStoreError, StockConflictError } from "./types";

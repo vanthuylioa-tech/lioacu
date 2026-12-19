@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LeadForm } from "@/components/forms/lead-form";
 import { Finder } from "@/components/home/finder";
+import { BannerSlide, Slide } from "@/components/home/hero-slides";
+import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FlashSale } from "@/components/home/flash-sale";
 import { ShopShell } from "@/components/layout/shop-shell";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
@@ -12,24 +14,76 @@ import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
 import { site } from "@/content/site";
 import { localBusinessSchema } from "@/lib/structured-data";
+import type { ListingItem } from "@/lib/types";
 import { getListing } from "@/server/catalog";
+import { db } from "@/server/repositories";
 
 export const revalidate = 600;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const shortcuts: { label: string; href: string; icon: IconName; tile: string }[] = [
-  { label: "Ổn áp 1 pha", href: "/on-ap-lioa-1-pha", icon: "onePhase", tile: "bg-volt-50" },
-  { label: "Ổn áp 3 pha khô", href: "/on-ap-3-pha-kho", icon: "threePhase", tile: "bg-link-50" },
-  { label: "3 pha ngâm dầu", href: "/on-ap-3-pha-ngam-dau", icon: "oil", tile: "bg-success-50" },
-  { label: "Biến áp hạ áp", href: "/bien-ap-ha-ap-3-pha", icon: "transformer", tile: "bg-[#f1ecff]" },
-  { label: "Ổ cắm LIOA", href: "/o-cam-day-cap", icon: "socket", tile: "bg-[#ffedeb]" },
-  { label: "Dây cáp điện", href: "/o-cam-day-cap", icon: "cable", tile: "bg-mist-200" },
-  { label: "Giá thanh lý", href: "/gia-thanh-ly", icon: "tag", tile: "bg-action text-white" },
-  { label: "Chọn công suất", href: "/chon-cong-suat", icon: "pulse", tile: "bg-navy text-volt" },
+const shortcuts: {
+  label: string;
+  href: string;
+  icon: IconName;
+  tile: string;
+}[] = [
+  {
+    label: "Ổn áp 1 pha",
+    href: "/on-ap-lioa-1-pha",
+    icon: "onePhase",
+    tile: "bg-volt-50",
+  },
+  {
+    label: "Ổn áp 3 pha khô",
+    href: "/on-ap-3-pha-kho",
+    icon: "threePhase",
+    tile: "bg-link-50",
+  },
+  {
+    label: "3 pha ngâm dầu",
+    href: "/on-ap-3-pha-ngam-dau",
+    icon: "oil",
+    tile: "bg-success-50",
+  },
+  {
+    label: "Biến áp hạ áp",
+    href: "/bien-ap-ha-ap-3-pha",
+    icon: "transformer",
+    tile: "bg-[#f1ecff]",
+  },
+  {
+    label: "Ổ cắm LIOA",
+    href: "/o-cam-day-cap",
+    icon: "socket",
+    tile: "bg-[#ffedeb]",
+  },
+  {
+    label: "Dây cáp điện",
+    href: "/o-cam-day-cap",
+    icon: "cable",
+    tile: "bg-mist-200",
+  },
+  {
+    label: "Giá thanh lý",
+    href: "/gia-thanh-ly",
+    icon: "tag",
+    tile: "bg-action text-white",
+  },
+  {
+    label: "Chọn công suất",
+    href: "/chon-cong-suat",
+    icon: "pulse",
+    tile: "bg-navy text-volt",
+  },
 ];
 
 const needs = [
-  { title: "Hộ gia đình", range: "3 – 10kVA", text: "Điều hoà, tủ lạnh, bình nóng lạnh, TV.", href: "/on-ap-lioa-1-pha" },
+  {
+    title: "Hộ gia đình",
+    range: "3 – 10kVA",
+    text: "Điều hoà, tủ lạnh, bình nóng lạnh, TV.",
+    href: "/on-ap-lioa-1-pha",
+  },
   {
     title: "Cửa hàng · Văn phòng",
     range: "10 – 30kVA",
@@ -46,45 +100,104 @@ const needs = [
 
 const steps = [
   { title: "Kiểm tra nguồn gốc", text: "Đối chiếu tem, số seri và đời máy." },
-  { title: "Vệ sinh & thay thế", text: "Làm sạch, thay chổi than và linh kiện mòn." },
+  {
+    title: "Vệ sinh & thay thế",
+    text: "Làm sạch, thay chổi than và linh kiện mòn.",
+  },
   { title: "Chạy tải thực tế", text: "Cắm tải, quay video gửi bạn qua Zalo." },
-  { title: "Giao & bảo hành", text: "Giao, lắp đặt tận nơi và bảo hành tại cửa hàng." },
+  {
+    title: "Giao & bảo hành",
+    text: "Giao, lắp đặt tận nơi và bảo hành tại cửa hàng.",
+  },
 ];
 
 export default async function HomePage() {
-  const available = (await getListing()).filter((i) => i.stock !== 0);
+  const [listing, banners] = await Promise.all([getListing(), db.banners.listLive().catch(() => [])]);
+  const available = listing.filter((i) => i.stock !== 0);
+  const withImage = available.filter((i) => i.image);
+  const clearance = available.filter((i) => i.clearance);
+  const discountOf = (i: ListingItem) => (i.compareAtPrice ? Math.round((1 - i.price / i.compareAtPrice) * 100) : 0);
+  const maxDiscount = Math.max(0, ...clearance.map(discountOf));
+  const clearanceItem = clearance.filter((i) => i.image).sort((a, b) => discountOf(b) - discountOf(a))[0];
+  const heroItem = withImage.find((i) => i.phase === 1) ?? withImage[0];
+  const tradeInItem = withImage.find((i) => i.phase === 3 && i !== clearanceItem) ?? withImage[1];
   const reviews = site.googleReviews;
   const stats = [
     { value: "34 năm", label: "Thương hiệu LIOA" },
     { value: "50+ nước", label: "LIOA xuất khẩu" },
     { value: `${site.stores.length} cửa hàng`, label: "Tại Hà Nội" },
-    { value: site.deliveredCount && `${site.deliveredCount} máy`, label: "Đã giao" },
+    {
+      value: site.deliveredCount && `${site.deliveredCount} máy`,
+      label: "Đã giao",
+    },
   ].filter((s) => s.value);
 
   return (
     <ShopShell>
       <main>
-        <section className="bg-navy pb-24 text-white lg:pb-28">
-          <div className="container-page grid items-center gap-6 pt-7 md:pt-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:pt-16">
-            <div className="flex flex-col gap-4 lg:gap-5">
-              <h1 className="text-[30px] leading-[38px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
-                Ổn áp LIOA chính hãng, giá thanh lý — <span className="text-volt">test tải trước khi giao</span>
-              </h1>
-              <p className="max-w-[540px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">
-                Máy mới tồn kho, siêu lướt và đã qua sử dụng. Xem máy tại 3 cửa hàng Hà Nội hoặc nhận video chạy tải
-                qua Zalo.
-              </p>
-              <div className="hidden gap-3 md:flex">
-                <CallLink placement="hero" className="btn h-13 bg-action text-white">
-                  <Icon name="phone" size={18} />
-                  Gọi {site.hotline.display}
-                </CallLink>
-                <ZaloLink placement="hero" className="btn h-13 bg-zalo text-white">
-                  Chat Zalo
-                </ZaloLink>
-              </div>
-            </div>
-            <Finder items={available.map(({ phase, kva }) => ({ phase, kva }))} />
+        <section className="bg-navy pt-4 pb-24 text-white md:pt-6 lg:pb-28">
+          <div className="container-page">
+            <HeroCarousel>
+              <Slide image={heroItem?.image ?? null} priority>
+                <h1 className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
+                  Ổn áp LIOA chính hãng, giá thanh lý — <span className="text-volt">test tải trước khi giao</span>
+                </h1>
+                <p className="max-w-[540px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">
+                  Máy mới tồn kho, siêu lướt và đã qua sử dụng. Xem máy tại {site.stores.length} cửa hàng Hà Nội hoặc
+                  nhận video chạy tải qua Zalo.
+                </p>
+                <div className="hidden gap-3 md:flex">
+                  <CallLink placement="hero" className="btn h-13 bg-action text-white">
+                    <Icon name="phone" size={18} />
+                    Gọi {site.hotline.display}
+                  </CallLink>
+                  <ZaloLink placement="hero" className="btn h-13 bg-zalo text-white">
+                    Chat Zalo
+                  </ZaloLink>
+                </div>
+              </Slide>
+              {banners.map((b, i) => (
+                <BannerSlide key={b.id} banner={b} eager={i === 0} />
+              ))}
+              {clearance.length > 0 && (
+                <Slide image={clearanceItem?.image ?? null} tag="Giá thanh lý">
+                  <p className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
+                    {maxDiscount >= 5 ? (
+                      <>
+                        Xả kho giảm đến <span className="text-volt">{maxDiscount}%</span>
+                      </>
+                    ) : (
+                      <>
+                        Ổn áp tồn kho, siêu lướt <span className="text-volt">giá thanh lý</span>
+                      </>
+                    )}
+                  </p>
+                  <p className="max-w-[540px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">
+                    {clearance.length} máy đang xả kho, mỗi máy chỉ có số lượng ít. Máy nào cũng được chạy tải trước khi
+                    giao.
+                  </p>
+                  <Link href="/gia-thanh-ly" className="btn h-13 self-start bg-volt text-navy">
+                    Xem máy thanh lý →
+                  </Link>
+                </Slide>
+              )}
+              <Slide image={tradeInItem?.image ?? null} tag="Thu mua máy cũ">
+                <p className="text-[28px] leading-[36px] font-extrabold md:text-[40px] md:leading-[48px] lg:text-5xl lg:leading-[56px]">
+                  Đổi máy cũ, <span className="text-volt">trừ thẳng vào máy mới</span>
+                </p>
+                <p className="max-w-[540px] text-[15px] leading-6 text-navy-100 md:text-lg md:leading-7">
+                  Thu mua ổn áp LIOA, Standa cũ tại Hà Nội. Gửi ảnh máy qua Zalo để nhận báo giá.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/thu-mua-may-cu" className="btn h-13 bg-volt text-navy">
+                    Xem cách thu mua →
+                  </Link>
+                  <ZaloLink placement="hero-trade-in" className="btn h-13 bg-zalo text-white">
+                    Gửi ảnh qua Zalo
+                  </ZaloLink>
+                </div>
+              </Slide>
+            </HeroCarousel>
           </div>
         </section>
 
@@ -106,6 +219,8 @@ export default async function HomePage() {
               </Link>
             ))}
           </nav>
+
+          <Finder items={available.map(({ phase, kva }) => ({ phase, kva }))} />
 
           <dl className="-mt-4 grid grid-cols-3 gap-2 text-center lg:-mt-8 lg:flex lg:justify-around">
             {stats.map((s) => (

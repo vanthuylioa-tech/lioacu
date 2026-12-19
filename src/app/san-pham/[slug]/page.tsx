@@ -6,6 +6,7 @@ import { ShopShell } from "@/components/layout/shop-shell";
 import { BuyBox } from "@/components/product/buy-box";
 import { Gallery } from "@/components/product/gallery";
 import { Inspection } from "@/components/product/inspection";
+import { ProductBody } from "@/components/product/product-body";
 import { ProductBottomBar, SectionNav } from "@/components/product/product-bars";
 import { ProductCard } from "@/components/product/product-card";
 import { VariantProvider } from "@/components/product/variant-context";
@@ -136,6 +137,13 @@ export default async function ProductPage({ params }: Props) {
                 </Link>
               </div>
             </section>
+
+            {product.body.length > 0 && (
+              <section id="gioi-thieu" className="flex flex-col gap-4">
+                <h2 className={heading}>Giới thiệu sản phẩm</h2>
+                <ProductBody blocks={product.body} />
+              </section>
+            )}
 
             <section id="kiem-dinh" className="flex flex-col gap-4">
               <h2 className={heading}>Phiếu kiểm định</h2>

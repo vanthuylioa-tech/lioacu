@@ -1,8 +1,7 @@
 import type { Product, Variant } from "@/lib/types";
 
 /**
- * DỮ LIỆU MẪU lấy từ bản thiết kế (tên, giá, tồn kho).
- * Cần đối chiếu với kho thật trước khi chạy quảng cáo. Khi nối MySQL thì bỏ file này.
+ * Dữ liệu cố định cho test, lấy từ bản thiết kế. Web thật dùng src/content/catalog.json.
  */
 
 type ProductSeed = Pick<Product, "slug" | "name" | "shortName" | "model" | "series" | "categorySlug" | "phase" | "kva"> &
@@ -32,6 +31,7 @@ const product = (p: ProductSeed): Product => ({
   highlights: [],
   suitableFor: [],
   description: "",
+  body: [],
   videos: [],
   model3d: null,
   spinFrames: [],

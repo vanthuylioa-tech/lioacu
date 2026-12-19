@@ -1,5 +1,5 @@
 {
-  "name": "lioahanoi",
+  "name": "lioacu",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,14 +8,18 @@
     "start": "next start -p ${PORT:-4310}",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "import:wp": "tsx scripts/import-wordpress.ts"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
+    "mysql2": "^3.27.0",
     "next": "15.5.31",
+    "nodemailer": "^10.6.8",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "three": "^0.183.2",
     "zod": "^4.6.7"
   },
@@ -23,11 +27,14 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
+    "node-html-parser": "^9.0.22",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

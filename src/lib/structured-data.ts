@@ -81,14 +81,26 @@ export function productSchema(product: Product) {
 }
 
 export function videoSchemas(product: Product) {
-  return product.videos.map((video) => ({
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    name: `${video.title} – ${product.name}`,
-    description: `${video.title}: ${product.headline}`,
-    thumbnailUrl: `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`,
-    uploadDate: video.uploadDate,
-    duration: video.duration,
-    embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtubeId}`,
-  }));
+  return product.videos.flatMap((video): Record<string, string>[] => {
+    const base = {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name: `${video.title} – ${product.name}`,
+      description: `${video.title}: ${product.headline}`,
+      uploadDate: video.uploadDate,
+      ...(video.duration && { duration: video.duration }),
+    };
+    if (video.youtubeId) {
+      return [
+        {
+          ...base,
+          thumbnailUrl: `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtubeId}`,
+        },
+      ];
+    }
+    // Google bắt buộc có ảnh bìa: file tải lên chưa có ảnh bìa thì không khai báo
+    if (!video.src || !video.poster) return [];
+    return [{ ...base, thumbnailUrl: abs(video.poster), contentUrl: abs(video.src) }];
+  });
 }

@@ -12,10 +12,13 @@ export function resolveOldUrl(pathname: string): string | null {
   const last = (segments.at(-1) ?? "")
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
     .replace(/^-+|-+$/g, "");
 
   if (segments[0] === "san-pham" && segments.length === 2) {
-    return Object.hasOwn(oldProducts, last) ? oldProducts[last] : null;
+    if (Object.hasOwn(oldProducts, last)) return oldProducts[last];
+    // Slug cũ có emoji, chữ hoa…: chuyển về dạng sạch, là slug của sản phẩm đã nhập
+    return last && last !== segments[1] ? `/san-pham/${last}` : null;
   }
   if (segments[0] === "product-category") {
     return Object.hasOwn(oldCategories, last) ? oldCategories[last] : "/";
