@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* Token lấy từ bảng Design System v1.0 */
+@theme {
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+
+  --color-navy: #0a2540;
+  --color-navy-700: #12345a;
+  --color-navy-300: #9fb3c8;
+  --color-navy-100: #c9d6e3;
+
+  --color-volt: #ffc400;
+  --color-volt-50: #fff6d6;
+  --color-volt-800: #7a5300;
+
+  --color-action: #d92d20;
+  --color-action-700: #b42318;
+  --color-action-100: #ffe4e1;
+
+  --color-zalo: #0068ff;
+
+  --color-success: #067647;
+  --color-success-800: #05603a;
+  --color-success-200: #a6ddbf;
+  --color-success-50: #e7f6ee;
+
+  --color-link: #0a4fd6;
+  --color-link-800: #06328a;
+  --color-link-50: #e8f1ff;
+
+  --color-ink: #0b1f33;
+  --color-body: #4b5565;
+  --color-muted: #667085;
+  --color-line: #e3e8ef;
+  --color-line-strong: #cdd5df;
+  --color-mist: #f4f6f9;
+  --color-mist-200: #eef2f6;
+  --color-star: #e8a400;
+
+  --shadow-bar: 0 -8px 24px rgb(10 37 64 / 0.1);
+  --shadow-card: 0 12px 32px rgb(10 37 64 / 0.1);
+  --shadow-float: 0 16px 40px rgb(10 37 64 / 0.14);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+  body {
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  button,
+  summary,
+  select,
+  label:has(input[type="checkbox"], input[type="radio"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1248px;
+  padding-inline: 16px;
+  @media (width >= 768px) {
+    padding-inline: 32px;
+  }
+  @media (width >= 1024px) {
+    padding-inline: 24px;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  .field {
+    @apply h-[50px] w-full min-w-0 rounded-xl border-[1.5px] border-line-strong bg-white px-3.5 text-base font-normal text-ink;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-action;
+  }
+  .field-label {
+    @apply flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold;
+  }
+  .chip {
+    @apply inline-flex h-10 shrink-0 items-center rounded-full border-[1.5px] border-line-strong bg-white px-3.5 text-sm font-semibold text-ink;
+  }
+  .chip[aria-pressed="true"] {
+    @apply border-navy bg-navy text-white;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 font-bold no-underline;
+  }
+}
