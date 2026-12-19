@@ -1,6 +1,7 @@
+import Image from "next/image";
+import emblem from "../../../public/brand/lioa-emblem.png";
 import Link from "next/link";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
-import { Icon } from "@/components/ui/icons";
 import { categories } from "@/content/categories";
 import { supportLinks } from "@/content/navigation";
 import { site, storeAddress } from "@/content/site";
@@ -12,8 +13,8 @@ export function Footer() {
       <div className="container-page grid gap-8 py-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-10 lg:pt-12">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-2.5 text-white">
-            <span className="flex size-9 items-center justify-center rounded-[9px] bg-volt text-navy">
-              <Icon name="bolt" strokeWidth={2.4} />
+            <span className="flex size-11 items-center justify-center rounded-full bg-white p-0.5">
+              <Image src={emblem} alt="" className="size-10" />
             </span>
             <b className="text-[17px] font-extrabold">LIOA NHẬT LINH</b>
           </div>

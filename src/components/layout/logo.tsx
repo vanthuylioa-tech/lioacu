@@ -1,12 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Icon } from "@/components/ui/icons";
+import emblem from "../../../public/brand/lioa-emblem.png";
 
 export function Logo({ tagline = false, href = "/" }: { tagline?: boolean; href?: string | null }) {
   const content = (
     <>
-      <span className="flex size-8 items-center justify-center rounded-lg bg-navy text-volt md:size-9 lg:size-10 lg:rounded-[10px]">
-        <Icon name="bolt" strokeWidth={2.4} className="size-[18px] lg:size-[22px]" />
-      </span>
+      {/* Biểu tượng LIOA Nhật Linh, lấy từ lioacu.com */}
+      <Image src={emblem} alt="" priority className="size-9 md:size-10 lg:size-11" />
       <span className="flex flex-col leading-[1.1]">
         <b className="text-[15px] font-extrabold whitespace-nowrap md:text-base lg:text-lg">LIOA NHẬT LINH</b>
         {tagline && (
