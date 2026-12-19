@@ -79,52 +79,59 @@ Trả về `slug`: dùng cho bước 5 và 6.
 
 ## 5. Vẽ mô hình 3D theo ảnh gốc
 
-Mô hình 3D trên trang sản phẩm vẽ theo "hồ sơ ngoại hình" của máy trong `src/content/machine-looks.json`
-(mỗi máy một dòng, khoá là `slug`). Chưa có hồ sơ thì web vẽ máy chung chung theo số pha và công suất: không được để vậy.
+Mô hình 3D trên trang sản phẩm vẽ theo "hồ sơ ngoại hình" (`look`) của máy, **lưu trong MySQL** qua API.
+Không ghi vào `src/content/machine-looks.json` (file đó chỉ cho 104 máy cũ, chỉ dùng để xem mẫu).
+Chưa có hồ sơ thì web vẽ máy chung chung theo số pha và công suất: không được để vậy.
 
 1. Mở lại ảnh gốc của tin (đã tải ở bước 2), ảnh chụp thẳng mặt máy là chính. Nhìn: dáng máy, màu vỏ,
    màu khung và tấm mặt, logo, chữ model, màu chữ, kiểu và số đồng hồ, kiểu át, tay cầm hai bên,
    đèn, khe gió, bánh xe, ổ cắm.
-2. Tìm 2–3 máy cũ cùng hãng, cùng dòng trong `machine-looks.json` làm mẫu, rồi thêm một dòng cho `slug` mới.
+2. Tìm 2–3 máy cũ cùng hãng, cùng dòng trong `machine-looks.json` làm mẫu, rồi viết hồ sơ cho máy mới.
    Ý nghĩa từng trường ở `src/lib/machine/types.ts`. Chỉ dùng giá trị đã có trong file
    (vd. `shape` half|wide|tower|triple|fans; `meters` std2x1, sq2x1, led1x1…; `breaker` one, two, three, dual2…),
    đừng đặt tên mới vì bộ vẽ không biết.
    Kích thước: bài có `dimensions` thì web tự dùng. Không có thì ghi `ratio` [rộng, sâu, cao] ước theo ảnh
    (chỉ là tỉ lệ, không hiện số đo). Không bao giờ ghi `size` khi không có số đo thật.
-3. Dựng thử (bước 6 làm luôn cả video), rồi mở `public/3d/<slug>.webp` bằng Read, đặt cạnh ảnh gốc mà so:
-   màu, đồng hồ, át, tay cầm, bánh xe đã giống chưa. Chưa giống thì sửa hồ sơ, dựng lại. Tối đa 3 vòng;
-   chỗ nào bộ vẽ không có kiểu giống thì chọn kiểu gần nhất và ghi `note`.
+3. Lưu hồ sơ vào MySQL (ghi ra file JSON trong scratchpad rồi gửi):
 
-## 6. Dựng video giới thiệu
+   ```bash
+   curl -s -X PATCH "$CONTENT_API_URL/api/content/products/<slug>" -H "Authorization: Bearer $CONTENT_API_KEY" \
+     -H 'Content-Type: application/json' --data-binary @look.json    # {"look": {"shape": "half", …}}
+   ```
+
+   Lỗi 422 có `fieldErrors`: sai tên trường hoặc kiểu giá trị, sửa rồi gửi lại.
+4. Dựng thử ảnh 3D (không tải lên web), mở bằng Read, đặt cạnh ảnh gốc mà so:
+
+   ```bash
+   npm run media -- --api --preview <slug>     # in ra đường dẫn ảnh 3D trong thư mục tạm
+   ```
+
+   Màu, đồng hồ, át, tay cầm, bánh xe đã giống chưa. Chưa giống thì sửa hồ sơ, PATCH lại, dựng thử lại.
+   Tối đa 3 vòng; chỗ nào bộ vẽ không có kiểu giống thì chọn kiểu gần nhất và ghi `note`.
+
+## 6. Dựng 3D và video giới thiệu, đưa lên web
 
 ```bash
 npm run media -- --api <slug> [<slug> …]
 ```
 
-Lệnh lấy sản phẩm vừa thêm (kể cả đang ẩn) qua API, mở Chrome, dựng:
-- `public/3d/<slug>.webp`: ảnh 3D hiện ngay khi mở trang
-- `public/videos/<slug>.mp4` và `.webp` (ảnh bìa): video giới thiệu khoảng 20 giây, dùng mô hình 3D và 2 ảnh
-  đầu của máy (tải từ lioacu.com)
-- thêm `slug` vào `src/content/product-media.json`
+Lệnh lấy sản phẩm (kể cả đang ẩn) và hồ sơ 3D qua API, mở Chrome dựng ảnh 3D và video giới thiệu khoảng
+20 giây (mô hình 3D và 2 ảnh đầu của máy), rồi **tải lên thư mục ảnh của web** và lưu đường dẫn vào MySQL
+(ảnh 3D vào `stillImage`, video vào danh sách video, đứng sau video thợ quay). Hiện trên web ngay, không cần deploy.
+Lệnh in ra đường dẫn `/media/…` của ảnh 3D, video và ảnh bìa video.
 
-Mở `public/videos/<slug>.webp` xem ảnh bìa có đúng máy và đúng chữ không. Lệnh báo "Không có sản phẩm này":
-bước 4 chưa thêm được, quay lại bước 4.
+Tải ảnh bìa (`$CONTENT_API_URL` + đường dẫn) vào scratchpad, mở bằng Read xem có đúng máy và đúng chữ không.
+Dựng lại lần nữa thì video giới thiệu cũ bị thay, không bị trùng.
+Lệnh báo "Không có sản phẩm này": bước 4 chưa thêm được, quay lại bước 4.
 
-## 7. Đưa 3D và video lên web
+## 7. Không commit gì
 
-Hồ sơ 3D và video nằm trong code, nên phải deploy mới hiện trên web (bài viết thì đã có trong MySQL từ bước 4).
-Chỉ commit đúng file của các máy vừa làm:
-
-```bash
-git add src/content/machine-looks.json src/content/product-media.json public/3d/<slug>.webp public/videos/<slug>.mp4 public/videos/<slug>.webp
-git commit -m "Bài mới từ nhóm Telegram: <tên máy>, …"
-```
-
-Đẩy lên `main` (Hostinger tự build lại, khoảng vài phút) **sau khi người dùng đồng ý**. Hỏi một lần cho cả lượt.
-Chạy `npx vitest run src/lib/machine` trước khi đẩy.
+Bài viết, hồ sơ 3D, ảnh 3D và video của máy từ Telegram đều nằm trên web (MySQL và thư mục ảnh của Hostinger).
+Không sửa `machine-looks.json`, `product-media.json`, `public/3d`, `public/videos`; không commit, không đẩy git.
+`git status` sau khi làm xong phải sạch như trước.
 
 ## 8. Báo lại
 
 Mỗi máy một dòng: tên máy, giá, có mấy video (thợ quay + giới thiệu), link `adminUrl` để duyệt. Nhắc: sản phẩm
-đang ẩn, đợi deploy xong rồi vào trang quản trị → Sản phẩm, xem lại bài, 3D, video rồi bấm hiện. Tin nào còn
+đang ẩn, vào trang quản trị → Sản phẩm, xem lại bài, 3D, video rồi bấm hiện. Tin nào còn
 thiếu thông tin thì liệt kê để người dùng hỏi kỹ thuật viên.

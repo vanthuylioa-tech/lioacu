@@ -15,6 +15,7 @@ import type {
   StoredOrder,
   StoredQuote,
 } from "@/lib/types";
+import type { Look } from "@/lib/machine/types";
 
 export interface CatalogRepository {
   /** Chỉ sản phẩm đang hiện trên web */
@@ -67,6 +68,13 @@ export interface ProductContentUpdate {
   videos: ProductVideo[];
 }
 
+export interface ProductMediaUpdate {
+  look?: Look | null;
+  stillImage?: string | null;
+  /** Thay video giới thiệu cũ (nếu có), đặt sau các video quay máy thật */
+  introVideo?: ProductVideo;
+}
+
 export type MediaKind = "image" | "model" | "video";
 
 export interface MediaRecord {
@@ -103,6 +111,8 @@ export interface AdminRepository {
   deleteBanner(id: number): Promise<void>;
   /** Thêm sản phẩm mới (thường là ẩn để duyệt trước). Trùng slug hoặc SKU thì báo lỗi. */
   createProduct(product: Product, published: boolean): Promise<void>;
+  /** Lưu 3D và video giới thiệu dựng bằng `npm run media -- --api`. Trường nào bỏ trống thì giữ nguyên. */
+  updateProductMedia(slug: string, update: ProductMediaUpdate): Promise<void>;
 }
 
 /** Hộp thư nhóm Telegram "viết bài" */

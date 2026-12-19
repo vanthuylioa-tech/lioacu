@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS products (
   model_usdz      VARCHAR(500) NULL COMMENT 'mô hình 3D cho AR trên iPhone',
   spin_frames     JSON NOT NULL COMMENT 'mảng URL ảnh xoay 360 độ, theo thứ tự góc chụp',
   interior_images JSON NOT NULL COMMENT 'mảng {src, alt}',
+  look            JSON NULL COMMENT 'hồ sơ ngoại hình 3D (máy thêm từ Telegram); máy cũ ở src/content/machine-looks.json',
+  still_image     VARCHAR(500) NULL COMMENT 'ảnh tĩnh của mô hình 3D, /media/image/...',
   is_published    BOOLEAN NOT NULL DEFAULT TRUE,
   sort_order      INT NOT NULL DEFAULT 0,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -4,7 +4,8 @@ import type { Look, Machine, Size } from "./types";
 
 /**
  * Ngoại hình từng máy, ghi lại theo ảnh thật của sản phẩm: màu vỏ, mặt máy, đồng hồ, át, tay cầm, bánh xe.
- * Sản phẩm mới thêm trong trang quản trị chưa có hồ sơ thì dùng `guessLook` theo số pha và công suất.
+ * Máy thêm từ nhóm Telegram giữ hồ sơ trong MySQL (product.look), ưu tiên hơn file này.
+ * Sản phẩm chưa có hồ sơ thì dùng `guessLook` theo số pha và công suất.
  */
 const table: Record<string, Look | undefined> = looks as Record<string, Look>;
 
@@ -23,7 +24,7 @@ export function parseSize(text: string | null, look: Pick<Look, "shape" | "order
   return look.shape === "wide" ? { w: long, d: short, h } : { w: short, d: long, h };
 }
 
-type ProductInfo = Pick<Product, "slug" | "shortName" | "model" | "phase" | "kva" | "dimensions">;
+type ProductInfo = Pick<Product, "slug" | "shortName" | "model" | "phase" | "kva" | "dimensions" | "look">;
 
 function guessLook(p: ProductInfo): Look {
   const kva = p.kva ?? 10;
@@ -52,7 +53,7 @@ function guessSize(p: ProductInfo): number[] {
 }
 
 export function machineOf(p: ProductInfo): Machine {
-  const look = table[p.slug] ?? guessLook(p);
+  const look = p.look ?? table[p.slug] ?? guessLook(p);
   const listed = look.skip ? null : parseSize(p.dimensions, look);
   if (listed) return { look, size: listed, known: { w: true, d: true, h: true } };
   const [w, d, h] = look.size ?? look.ratio ?? guessSize(p);

@@ -1,3 +1,5 @@
+import type { Look } from "./machine/types";
+
 export type ConditionId = "moi" | "sieu-luot" | "loai-a" | "loai-b";
 export type Phase = 1 | 3;
 
@@ -73,6 +75,10 @@ export interface Product {
   spinFrames: string[];
   interiorImages: ProductImage[];
   variants: Variant[];
+  /** Hồ sơ ngoại hình 3D lưu trong MySQL (máy thêm từ nhóm Telegram). Máy cũ: src/content/machine-looks.json */
+  look?: Look | null;
+  /** Ảnh tĩnh của mô hình 3D trong MEDIA_DIR (/media/…). Máy cũ: public/3d/<slug>.webp */
+  stillImage?: string | null;
 }
 
 /** Dạng phẳng cho lưới sản phẩm: một thẻ = một model + một tình trạng. */

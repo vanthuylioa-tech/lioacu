@@ -22,7 +22,7 @@ import { onePhaseFaq, threePhaseFaq } from "@/content/faq";
 import { shippingText, site, warrantyText } from "@/content/site";
 import { formatInputRange, formatKva, formatVnd } from "@/lib/format";
 import { machineOf } from "@/lib/machine/look";
-import { stillOf, videosOf } from "@/lib/product-media";
+import { hasRealVideo, stillOf, videosOf } from "@/lib/product-media";
 import { productSchema, videoSchemas } from "@/lib/structured-data";
 import { getProduct, getRelated } from "@/server/catalog";
 import { db } from "@/server/repositories";
@@ -112,8 +112,8 @@ export default async function ProductPage({ params }: Props) {
               <BuyBox />
             </div>
             <div className="grid gap-4 lg:mt-4 lg:grid-cols-2 lg:gap-6">
-              <Viewer3D product={product} machine={machineOf(product)} still={stillOf(product.slug)} />
-              <VideoPanel videos={videosOf(product)} real={product.videos.length > 0} />
+              <Viewer3D product={product} machine={machineOf(product)} still={stillOf(product)} />
+              <VideoPanel videos={videosOf(product)} real={hasRealVideo(product)} />
             </div>
           </div>
 

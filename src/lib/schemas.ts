@@ -160,3 +160,57 @@ export const newProductSchema = z.object({
     .max(4)
     .refine((vs) => new Set(vs.map((v) => v.condition)).size === vs.length, "Mỗi tình trạng máy chỉ một biến thể"),
 });
+
+// ---------- 3D và video giới thiệu của máy thêm từ Telegram (lưu MySQL, không vào git) ----------
+
+const name = z.string().trim().min(1).max(40);
+const triple = z.array(z.number().positive().max(5000)).length(3);
+
+/** Hồ sơ ngoại hình 3D, cùng dạng một dòng trong src/content/machine-looks.json */
+export const lookSchema = z
+  .object({
+    shape: z.enum(["half", "wide", "tower", "triple", "fans"]),
+    body: name,
+    panel: name.optional(),
+    frame: name.optional(),
+    lid: name.optional(),
+    brand: name.optional(),
+    model: name.optional(),
+    cap: name.optional(),
+    ink: name.optional(),
+    meters: name.optional(),
+    trim: name.optional(),
+    breaker: name.optional(),
+    side: name.optional(),
+    top: z.number().int().min(0).max(4).optional(),
+    vents: name.optional(),
+    lamp: name.optional(),
+    wheels: name.optional(),
+    sockets: name.optional(),
+    badge: z.boolean().optional(),
+    eyes: z.boolean().optional(),
+    size: triple.optional(),
+    ratio: triple.optional(),
+    order: z.literal("wdh").optional(),
+    skip: z.enum(["w", "all"]).optional(),
+    note: z.string().trim().max(300).optional(),
+  })
+  .strict();
+
+export const productMediaSchema = z
+  .object({
+    look: lookSchema.nullable().optional(),
+    stillImage: z
+      .string()
+      .regex(/^\/media\/image\/[\w/.-]+\.webp$/, "Ảnh 3D phải là /media/image/….webp")
+      .nullable()
+      .optional(),
+    introVideo: z
+      .object({
+        src: z.string().regex(/^\/media\/video\/[\w/.-]+\.mp4$/, "Video phải là /media/video/….mp4"),
+        poster: z.string().regex(/^\/media\/image\/[\w/.-]+\.webp$/, "Ảnh bìa phải là /media/image/….webp"),
+        seconds: z.number().int().positive().max(600),
+      })
+      .optional(),
+  })
+  .refine((v) => v.look !== undefined || v.stillImage !== undefined || v.introVideo, "Không có gì để lưu");

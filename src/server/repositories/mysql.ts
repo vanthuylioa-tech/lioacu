@@ -86,6 +86,7 @@ async function migrate() {
   try {
     for (const statement of await schemaStatements()) await conn.query(statement);
     await widenQuoteKinds(conn);
+    await addProductMediaColumns(conn);
     // Khoá để hai tiến trình khởi động cùng lúc không nạp trùng
     await conn.query("SELECT GET_LOCK('lioa_seed', 30)");
     try {
@@ -113,6 +114,19 @@ async function widenQuoteKinds(conn: PoolConnection) {
   await conn.query(
     "ALTER TABLE quote_requests MODIFY kind ENUM('bao-gia','goi-lai','thu-mua','sua-chua') NOT NULL",
   );
+}
+
+/** Bảng sản phẩm tạo trước khi có cột 3D của máy từ Telegram */
+async function addProductMediaColumns(conn: PoolConnection) {
+  const [rows] = await conn.query<RowDataPacket[]>(
+    `SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME IN ('look', 'still_image')`,
+  );
+  const has = new Set(rows.map((r) => r.name as string));
+  if (!has.has("look")) await conn.query("ALTER TABLE products ADD COLUMN look JSON NULL AFTER interior_images");
+  if (!has.has("still_image")) {
+    await conn.query("ALTER TABLE products ADD COLUMN still_image VARCHAR(500) NULL AFTER look");
+  }
 }
 
 /** Ẩn sản phẩm đã bỏ: link của chúng chuyển hướng sang trang khác nên không được hiện trong danh sách */
@@ -156,13 +170,14 @@ async function insertProduct(conn: PoolConnection, p: Product, sortOrder: number
   const [res] = await conn.execute<ResultSetHeader>(
     `INSERT INTO products (slug, name, short_name, headline, model, brand, series, category_slug, phase, kva,
        input_min, input_max, output_voltage, winding, dimensions, weight_kg, highlights, suitable_for, description,
-       body, model_glb, model_usdz, spin_frames, interior_images, is_published, sort_order)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+       body, model_glb, model_usdz, spin_frames, interior_images, look, still_image, is_published, sort_order)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       p.slug, p.name, p.shortName, p.headline, p.model, p.brand, p.series, p.categorySlug, p.phase, p.kva,
       p.inputMin, p.inputMax, p.output, p.winding, p.dimensions, p.weightKg, json(p.highlights),
       json(p.suitableFor), p.description, json(p.body), p.model3d?.glb ?? null, p.model3d?.usdz ?? null,
-      json(p.spinFrames), json(p.interiorImages), published, sortOrder,
+      json(p.spinFrames), json(p.interiorImages), p.look ? json(p.look) : null, p.stillImage ?? null, published,
+      sortOrder,
     ],
   );
   await insertVariants(conn, res.insertId, p);
@@ -261,6 +276,8 @@ async function loadProducts(where: string, params: unknown[]) {
       model3d: r.model_glb ? { glb: r.model_glb, usdz: r.model_usdz } : null,
       spinFrames: parseJson(r.spin_frames),
       interiorImages: parseJson(r.interior_images),
+      look: r.look ? parseJson(r.look) : null,
+      stillImage: r.still_image ?? null,
       variants: variants
         .filter((v) => v.product_id === r.id)
         .map((v) => ({
@@ -591,6 +608,29 @@ export const mysqlRepositories: Repositories = {
         throw duplicateError(error);
       }
     },
+    updateProductMedia: (slug, u) =>
+      transaction(async (conn) => {
+        const id = await productId(conn, slug);
+        if (u.look !== undefined) {
+          await conn.execute("UPDATE products SET look = ? WHERE id = ?", [u.look ? json(u.look) : null, id]);
+        }
+        if (u.stillImage !== undefined) {
+          await conn.execute("UPDATE products SET still_image = ? WHERE id = ?", [u.stillImage, id]);
+        }
+        if (u.introVideo) {
+          const v = u.introVideo;
+          await conn.execute("DELETE FROM product_videos WHERE product_id = ? AND title = ?", [id, v.title]);
+          const [rows] = await conn.query<RowDataPacket[]>(
+            "SELECT COALESCE(MAX(sort_order), -1) + 1 AS s FROM product_videos WHERE product_id = ?",
+            [id],
+          );
+          await conn.execute(
+            `INSERT INTO product_videos (product_id, youtube_id, video_src, poster, title, duration, upload_date, sort_order)
+             VALUES (?,?,?,?,?,?,?,?)`,
+            [id, null, v.src, v.poster, v.title, v.duration, v.uploadDate.slice(0, 10), Number(rows[0].s)],
+          );
+        }
+      }),
   },
   inbox: {
     list: async (status, limit = 200) => {

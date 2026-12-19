@@ -132,6 +132,7 @@ export const localRepositories: Repositories = {
     setProductPublished: readOnly,
     addMedia: readOnly,
     createProduct: readOnly,
+    updateProductMedia: readOnly,
   },
   inbox: localInbox,
 };
