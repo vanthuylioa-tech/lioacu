@@ -4,6 +4,12 @@ import { resolveOldUrl } from "@/lib/redirects";
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
+  // www.lioacu.com → lioacu.com, để Google chỉ thấy một địa chỉ
+  const host = request.headers.get("host") ?? "";
+  if (host.startsWith("www.")) {
+    return NextResponse.redirect(`https://${host.slice(4)}${pathname}${search}`, 301);
+  }
+
   const target = resolveOldUrl(pathname);
   if (target) {
     const url = new URL(target, request.url);

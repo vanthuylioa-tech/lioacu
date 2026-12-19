@@ -90,7 +90,7 @@ Có đơn hoặc yêu cầu báo giá thì gửi email (SMTP) và/hoặc Telegra
 5. Deploy lại. Biến `NEXT_PUBLIC_*` được gắn vào lúc build, đổi biến này phải build lại.
 6. Mở `/quan-tri`, đăng nhập, kiểm tra danh sách sản phẩm. Đặt thử một đơn để xem tồn kho trừ và tin báo về.
 
-Chuyển tên miền lioacu.com từ WordPress sang: trỏ tên miền vào site Node.js, đổi `NEXT_PUBLIC_SITE_URL`, build lại. Đường dẫn sản phẩm giữ nguyên slug cũ; slug có emoji hoặc chữ hoa được 301 về bản đã làm sạch, danh mục cũ 301 theo `src/content/redirects.ts`.
+Tên miền lioacu.com đã chuyển sang site Node.js (19/12/2026); web WordPress cũ nay ở https://modern-palegreen-pelican-37.hostingersite.com. `www.lioacu.com` được 301 về `lioacu.com`. Đường dẫn sản phẩm giữ nguyên slug cũ; slug có emoji hoặc chữ hoa được 301 về bản đã làm sạch, danh mục cũ 301 theo `src/content/redirects.ts`.
 
 ## Google Ads
 
