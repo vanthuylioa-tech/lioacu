@@ -1,11 +1,12 @@
 import "server-only";
 import { getCategory } from "@/content/categories";
+import { sortByDemand } from "@/lib/demand";
 import { toListing } from "@/lib/listing";
 import type { Product } from "@/lib/types";
 import { db } from "./repositories";
 
 export async function getListing() {
-  return (await db.catalog.listProducts()).flatMap(toListing);
+  return sortByDemand((await db.catalog.listProducts()).flatMap(toListing));
 }
 
 export async function getCategoryListing(categorySlug: string) {

@@ -1,3 +1,4 @@
+import { spreadByKva } from "@/lib/demand";
 import type { ListingItem } from "@/lib/types";
 
 /** Mỗi nhóm quảng cáo một mục. Thêm mục mới là có ngay trang /lp/<keyword>. */
@@ -75,6 +76,7 @@ export function pickLandingItems(landing: Landing, items: ListingItem[], limit =
     return [...picked, ...rest].slice(0, limit);
   }
   const focus = landing.focusKva;
-  const distance = (i: ListingItem) => (focus ? Math.abs((i.kva ?? 0) - focus) : 0);
+  if (!focus) return spreadByKva(pool).slice(0, limit);
+  const distance = (i: ListingItem) => Math.abs((i.kva ?? 0) - focus);
   return pool.sort((a, b) => distance(a) - distance(b)).slice(0, limit);
 }

@@ -1,4 +1,5 @@
 import { isConditionId } from "./conditions";
+import { sortSeries } from "./demand";
 import type { ConditionId, ListingItem } from "./types";
 
 export const sortOptions = [
@@ -110,6 +111,6 @@ export function getFacets(items: ListingItem[], conditionOrder: ConditionId[]): 
       .map((id) => ({ id, count: items.filter((i) => i.condition === id).length }))
       .filter((c) => c.count > 0),
     inputMins: unique(items.map((i) => i.inputMin)).sort((a, b) => b - a),
-    series: unique(items.map((i) => i.series)).sort(),
+    series: sortSeries(unique(items.map((i) => i.series))),
   };
 }

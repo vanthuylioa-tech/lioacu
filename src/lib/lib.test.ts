@@ -5,6 +5,7 @@ import { getLanding, pickLandingItems } from "@/content/landings";
 import { oldCategories, oldProducts } from "@/content/redirects";
 import { seedProducts } from "@/test/sample-products";
 import { recommendCapacity } from "./capacity";
+import { sortByDemand, spreadByKva } from "./demand";
 import { applyFilters, emptyFilters, parseFilters, writeFilters } from "./filters";
 import { formatShortVnd, formatVnd } from "./format";
 import { toListing } from "./listing";
@@ -199,4 +200,30 @@ describe("markdown-paths", () => {
     expect(hasMarkdown("/gio-hang")).toBe(false);
     expect(hasMarkdown("/media/image/a.webp")).toBe(false);
   });
+});
+
+describe("thứ tự máy khách hay tìm", () => {
+  const item = (sku: string, patch: Partial<ListingItem>): ListingItem => ({
+    ...items[0], sku, phase: 1, kva: 10, brand: "LIOA", series: "DRI", inputMin: 90, stock: null, ...patch,
+  });
+  const skus = (list: ListingItem[]) => list.map((i) => i.sku);
+  it("1 pha trước 3 pha, rồi công suất, hãng, dòng máy; hết hàng xuống cuối", () => {
+    const list = [
+      item("het-hang", { stock: 0 }),
+      item("3pha-30", { phase: 3, kva: 30, series: "SH3" }),
+      item("20", { kva: 20 }),
+      item("standa", { brand: "Standa" }),
+      item("sh", { series: "SH", inputMin: 150 }),
+      item("khong-ghi-dong-90v", { series: "LIOA", inputMin: 90 }),
+      item("dri", {}),
+      item("5", { kva: 5 }),
+    ];
+    const before = skus(list);
+    expect(skus(sortByDemand(list))).toEqual(["khong-ghi-dong-90v", "dri", "sh", "standa", "5", "20", "3pha-30", "het-hang"]);
+    expect(skus(list)).toEqual(before);
+  });
+  it("máy thiếu công suất hoặc số pha không làm hỏng thứ tự", () =>
+    expect(skus(sortByDemand([item("la", { phase: null, kva: null }), item("thieu", { kva: null }), item("dri", {})]))).toEqual(["dri", "thieu", "la"]));
+  it("chỗ ít ô thì mỗi công suất một máy trước", () =>
+    expect(skus(spreadByKva([item("a", {}), item("b", {}), item("c", { kva: 5 })]))).toEqual(["a", "c", "b"]));
 });

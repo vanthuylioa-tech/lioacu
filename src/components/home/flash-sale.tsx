@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProductCard } from "@/components/product/product-card";
 import { Icon } from "@/components/ui/icons";
+import { spreadByKva } from "@/lib/demand";
 import { discountPercent } from "@/lib/format";
 import type { ListingItem } from "@/lib/types";
 
@@ -16,7 +17,7 @@ const tabs: { id: string; label: string; match: (i: ListingItem) => boolean }[] 
 
 export function FlashSale({ items, endsAt }: { items: ListingItem[]; endsAt: string | null }) {
   const [tab, setTab] = useState(tabs[0]);
-  const visible = items.filter(tab.match).slice(0, 8);
+  const visible = spreadByKva(items.filter(tab.match)).slice(0, 8);
 
   return (
     <section data-reveal="block" className="overflow-hidden rounded-[20px] border border-line bg-white">
