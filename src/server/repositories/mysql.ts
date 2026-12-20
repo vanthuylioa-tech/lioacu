@@ -2,9 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import mysql, { type Pool, type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
-import { catalogProducts, importedProducts } from "@/content/catalog";
 import { oldProducts } from "@/content/redirects";
-import { blocksToText } from "@/lib/content-text";
 import type {
   Banner,
   ConditionId,
@@ -24,9 +22,8 @@ import { StockConflictError, type MediaRecord, type Repositories } from "./types
  * MySQL 8 / MariaDB 10.6+. Kết nối bằng DATABASE_URL, hoặc DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME.
  * Trên Hostinger, host là 127.0.0.1 (không dùng "localhost": có thể ra IPv6 và bị từ chối).
  *
- * Lần đầu kết nối, web tự chạy db/schema.sql (bỏ qua bảng đã có) và nạp src/content/catalog.json
- * nếu bảng sản phẩm còn trống. Sau đó mọi thay đổi sản phẩm làm ở trang quản trị; riêng bài giới thiệu
- * còn nguyên văn từ WordPress thì được thay bằng bản viết lại trong src/content/product-intros.json.
+ * Lần đầu kết nối, web tự chạy db/schema.sql (bỏ qua bảng đã có). Sản phẩm thêm và sửa ở trang quản trị
+ * hoặc qua API nội dung; database là nơi duy nhất giữ sản phẩm.
  */
 
 export function mysqlConfigured() {
@@ -85,18 +82,7 @@ async function migrate() {
   const conn = await pool().getConnection();
   try {
     for (const statement of await schemaStatements()) await conn.query(statement);
-    await widenQuoteKinds(conn);
-    await addProductMediaColumns(conn);
-    // Khoá để hai tiến trình khởi động cùng lúc không nạp trùng
-    await conn.query("SELECT GET_LOCK('lioa_seed', 30)");
-    try {
-      const [rows] = await conn.query<RowDataPacket[]>("SELECT COUNT(*) AS n FROM products");
-      if (Number(rows[0].n) === 0) await seed(conn, catalogProducts);
-      else await refreshIntros(conn);
-      await hideOldProducts(conn);
-    } finally {
-      await conn.query("SELECT RELEASE_LOCK('lioa_seed')");
-    }
+    await hideOldProducts(conn);
   } finally {
     conn.release();
   }
@@ -104,66 +90,11 @@ async function migrate() {
 
 const json = (value: unknown) => JSON.stringify(value);
 
-/** Bảng tạo trước khi có yêu cầu sửa chữa: CREATE TABLE IF NOT EXISTS không sửa cột cũ nên phải mở rộng ENUM */
-async function widenQuoteKinds(conn: PoolConnection) {
-  const [rows] = await conn.query<RowDataPacket[]>(
-    `SELECT COLUMN_TYPE AS type FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'quote_requests' AND COLUMN_NAME = 'kind'`,
-  );
-  if (rows.length === 0 || String(rows[0].type).includes("'sua-chua'")) return;
-  await conn.query(
-    "ALTER TABLE quote_requests MODIFY kind ENUM('bao-gia','goi-lai','thu-mua','sua-chua') NOT NULL",
-  );
-}
-
-/** Bảng sản phẩm tạo trước khi có cột 3D của máy từ Telegram */
-async function addProductMediaColumns(conn: PoolConnection) {
-  const [rows] = await conn.query<RowDataPacket[]>(
-    `SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'products' AND COLUMN_NAME IN ('look', 'still_image')`,
-  );
-  const has = new Set(rows.map((r) => r.name as string));
-  if (!has.has("look")) await conn.query("ALTER TABLE products ADD COLUMN look JSON NULL AFTER interior_images");
-  if (!has.has("still_image")) {
-    await conn.query("ALTER TABLE products ADD COLUMN still_image VARCHAR(500) NULL AFTER look");
-  }
-}
-
 /** Ẩn sản phẩm đã bỏ: link của chúng chuyển hướng sang trang khác nên không được hiện trong danh sách */
 async function hideOldProducts(conn: PoolConnection) {
   const slugs = Object.keys(oldProducts);
   if (slugs.length === 0) return;
   await conn.query("UPDATE products SET is_published = FALSE WHERE is_published AND slug IN (?)", [slugs]);
-}
-
-/** Thay bài giới thiệu cũ bằng bản viết lại. Bài đã sửa trong quản trị khác bản nhập nên được giữ nguyên. */
-async function refreshIntros(conn: PoolConnection) {
-  const [rows] = await conn.query<RowDataPacket[]>("SELECT id, slug, description, body FROM products");
-  const bySlug = new Map(rows.map((r) => [r.slug as string, r]));
-  for (const [i, old] of importedProducts.entries()) {
-    const next = catalogProducts[i];
-    const row = bySlug.get(old.slug);
-    if (next === old || !row) continue;
-    const untouched =
-      row.description === old.description && blocksToText(parseJson(row.body)) === blocksToText(old.body);
-    if (!untouched) continue;
-    await conn.execute("UPDATE products SET description = ?, body = ? WHERE id = ?", [
-      next.description,
-      json(next.body),
-      row.id,
-    ]);
-  }
-}
-
-export async function seed(conn: PoolConnection, products: Product[]) {
-  await conn.beginTransaction();
-  try {
-    for (const [i, p] of products.entries()) await insertProduct(conn, p, i, true);
-    await conn.commit();
-  } catch (error) {
-    await conn.rollback();
-    throw error;
-  }
 }
 
 async function insertProduct(conn: PoolConnection, p: Product, sortOrder: number, published: boolean) {
@@ -629,6 +560,13 @@ export const mysqlRepositories: Repositories = {
              VALUES (?,?,?,?,?,?,?,?)`,
             [id, null, v.src, v.poster, v.title, v.duration, v.uploadDate.slice(0, 10), Number(rows[0].s)],
           );
+        }
+        for (const [sku, images] of Object.entries(u.variantImages ?? {})) {
+          const [res] = await conn.execute<ResultSetHeader>(
+            "UPDATE product_variants SET images = ? WHERE product_id = ? AND sku = ?",
+            [json(images), id, sku],
+          );
+          if (res.affectedRows === 0) throw new Error(`Máy ${slug} không có loại ${sku}`);
         }
       }),
   },

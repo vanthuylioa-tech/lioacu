@@ -212,5 +212,22 @@ export const productMediaSchema = z
         seconds: z.number().int().positive().max(600),
       })
       .optional(),
+    variantImages: z
+      .record(
+        z.string().trim().min(1).max(64),
+        z
+          .array(
+            z.object({
+              src: z.string().regex(/^\/media\/image\/[\w/.-]+\.webp$/, "Ảnh phải là /media/image/….webp"),
+              alt: text(200).min(1),
+            }),
+          )
+          .min(1)
+          .max(30),
+      )
+      .optional(),
   })
-  .refine((v) => v.look !== undefined || v.stillImage !== undefined || v.introVideo, "Không có gì để lưu");
+  .refine(
+    (v) => v.look !== undefined || v.stillImage !== undefined || v.introVideo || v.variantImages,
+    "Không có gì để lưu",
+  );

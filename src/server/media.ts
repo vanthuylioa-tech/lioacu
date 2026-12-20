@@ -67,6 +67,16 @@ export async function saveUpload(originalName: string, body: ReadableStream<Uint
 
     if (type.kind === "image") {
       const rel = `${folder}/${base}.webp`;
+      // Ảnh đã là WebP và không quá to thì giữ nguyên, nén lại chỉ làm ảnh xấu đi
+      const meta = await sharp(temp)
+        .metadata()
+        .catch(() => {
+          throw new MediaError("File ảnh hỏng hoặc không đúng định dạng");
+        });
+      if (meta.format === "webp" && (meta.width ?? 0) <= 2400 && (meta.height ?? 0) <= 2400 && !meta.orientation) {
+        await rename(temp, path.join(root, rel));
+        return { kind: type.kind, path: rel, mime: "image/webp", sizeBytes: size };
+      }
       const info = await sharp(temp)
         .rotate()
         .resize({ width: 2400, height: 2400, fit: "inside", withoutEnlargement: true })

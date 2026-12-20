@@ -73,6 +73,8 @@ export interface ProductMediaUpdate {
   stillImage?: string | null;
   /** Thay video giới thiệu cũ (nếu có), đặt sau các video quay máy thật */
   introVideo?: ProductVideo;
+  /** Thay toàn bộ ảnh của từng loại máy, theo SKU */
+  variantImages?: Record<string, ProductImage[]>;
 }
 
 export type MediaKind = "image" | "model" | "video";

@@ -11,7 +11,7 @@ import { Price } from "@/components/product/price";
 import { ProductPhoto } from "@/components/product/product-photo";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { getLanding, landings, pickLandingItems } from "@/content/landings";
+import { getLanding, pickLandingItems } from "@/content/landings";
 import { SectionTitle } from "@/components/ui/section-title";
 import { site, warrantyText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
@@ -19,14 +19,14 @@ import { formatVnd } from "@/lib/format";
 import { getListing } from "@/server/catalog";
 
 export const revalidate = 600;
-export const dynamicParams = false;
 
 interface Props {
   params: Promise<{ keyword: string }>;
 }
 
+/** Không dựng sẵn lúc build (máy build không nối được MySQL): dựng lần đầu khi có người mở, giữ theo `revalidate` */
 export function generateStaticParams() {
-  return landings.map(({ keyword }) => ({ keyword }));
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

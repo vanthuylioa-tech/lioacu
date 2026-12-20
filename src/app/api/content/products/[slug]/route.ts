@@ -17,7 +17,8 @@ export async function GET(request: Request, { params }: Params) {
 
 /**
  * PATCH /api/content/products/<slug> — lưu vào MySQL hồ sơ 3D (look), ảnh 3D (stillImage),
- * video giới thiệu (introVideo). File đã tải lên trước qua PUT /api/content/media.
+ * video giới thiệu (introVideo), ảnh từng loại máy theo SKU (variantImages).
+ * File đã tải lên trước qua PUT /api/content/media.
  */
 export async function PATCH(request: Request, { params }: Params) {
   const denied = checkContentKey(request);
@@ -41,6 +42,10 @@ export async function PATCH(request: Request, { params }: Params) {
       uploadDate: new Date().toISOString().slice(0, 10),
     },
   });
-  if (found.published) revalidatePath(`/san-pham/${slug}`);
+  if (found.published) {
+    // Ảnh loại máy hiện ở cả danh mục và trang quảng cáo nên làm mới cả web; còn lại chỉ trang sản phẩm
+    if (data.variantImages) revalidatePath("/", "layout");
+    else revalidatePath(`/san-pham/${slug}`);
+  }
   return ok({ slug });
 }

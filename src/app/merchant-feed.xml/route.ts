@@ -1,7 +1,8 @@
 import { buildMerchantFeed } from "@/lib/merchant-feed";
 import { db } from "@/server/repositories";
 
-export const revalidate = 600;
+/** Đọc MySQL mỗi lần mở: máy build không nối được MySQL nên không dựng sẵn được */
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   return new Response(buildMerchantFeed(await db.catalog.listProducts()), {

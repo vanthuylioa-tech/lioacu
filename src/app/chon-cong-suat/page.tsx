@@ -4,7 +4,8 @@ import { StabilizerArt } from "@/components/home/hero-art";
 import { SimplePage } from "@/components/layout/simple-page";
 import { getCategoryListing } from "@/server/catalog";
 
-export const revalidate = 600;
+/** Đọc MySQL mỗi lần mở: máy build không nối được MySQL nên không dựng sẵn được */
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Tính công suất ổn áp cho gia đình",
   description: "Chọn thiết bị đang dùng để biết nên mua ổn áp bao nhiêu kVA.",

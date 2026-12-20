@@ -5,7 +5,8 @@ import { site } from "@/content/site";
 import { getCategoryListing } from "@/server/catalog";
 import { db } from "@/server/repositories";
 
-export const revalidate = 600;
+/** Đọc MySQL mỗi lần mở: máy build không nối được MySQL nên không dựng sẵn được */
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await db.catalog.listProducts();

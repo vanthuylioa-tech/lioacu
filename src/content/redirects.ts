@@ -1,7 +1,7 @@
 /**
  * URL của web WordPress cũ → trang mới (301).
  *
- * Sản phẩm: 104 sản phẩm cũ đã nhập sang với đúng slug cũ (npm run import:wp), nên
+ * Sản phẩm: 104 sản phẩm cũ đã nhập sang với đúng slug cũ, nên
  * /san-pham/<slug>/ cũ mở thẳng trang mới, không cần khai báo. Slug cũ có emoji (⚡) tự
  * chuyển sang slug đã bỏ emoji. Khi bỏ một sản phẩm (ví dụ bài trùng), thêm slug của nó vào
  * `oldProducts`: link cũ trỏ về trang khác thay vì báo 404, và mỗi lần khởi động web tự ẩn

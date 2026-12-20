@@ -1,12 +1,12 @@
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output } from "mediabunny";
 import * as THREE from "three";
-import intros from "@/content/product-intros.json";
 import { site, storeAddress } from "@/content/site";
 import { disposeTree, fitDistance, placeCamera } from "@/lib/machine/build";
 import { machineOf } from "@/lib/machine/look";
 import { roundRect } from "@/lib/machine/panel";
 import { createEnvironment, createRenderer, createStage } from "@/lib/machine/stage";
 import type { Look, Machine } from "@/lib/machine/types";
+import { blocksToText } from "@/lib/content-text";
 import type { Product } from "@/lib/types";
 
 /**
@@ -107,7 +107,7 @@ function features(look: Look): string[] {
 /** Dải điện vào: ưu tiên thông số, không có thì lấy câu trong bài giới thiệu */
 function inputRange(p: Product): [number, number] | null {
   if (p.inputMin && p.inputMax) return [p.inputMin, p.inputMax];
-  const m = /(\d{2,3})V đến (\d{3})V/.exec((intros as Record<string, { text: string } | undefined>)[p.slug]?.text ?? "");
+  const m = /(\d{2,3})V đến (\d{3})V/.exec(blocksToText(p.body));
   return m ? [Number(m[1]), Number(m[2])] : null;
 }
 

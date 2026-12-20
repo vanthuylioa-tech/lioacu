@@ -5,12 +5,20 @@
  */
 import mysql from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { catalogProducts, importedProducts } from "@/content/catalog";
 import { oldProducts } from "@/content/redirects";
-import type { Order } from "@/lib/types";
+import type { Order, Product } from "@/lib/types";
+import { seedProducts } from "@/test/sample-products";
 import { StockConflictError } from "./types";
 
 const url = process.env.TEST_DATABASE_URL;
+
+/** Một sản phẩm đã bỏ (slug nằm trong oldProducts): khởi động lại web thì tự ẩn */
+const [oldSlug] = Object.keys(oldProducts);
+const oldProduct: Product = {
+  ...seedProducts[0],
+  slug: oldSlug,
+  variants: seedProducts[0].variants.map((v) => ({ ...v, sku: `${v.sku}-CU` })),
+};
 
 describe.skipIf(!url)("MySQL", async () => {
   let repo: typeof import("./mysql");
@@ -23,6 +31,9 @@ describe.skipIf(!url)("MySQL", async () => {
     await conn.end();
     process.env.DATABASE_URL = url;
     repo = await import("./mysql");
+    // Máy thêm sau đứng đầu danh sách, nên thêm ngược để đọc ra đúng thứ tự
+    for (const p of [oldProduct, ...seedProducts].reverse()) await repo.mysqlRepositories.admin.createProduct(p, true);
+    await repo.closePool(); // lần đọc sau coi như web vừa khởi động lại
   });
   afterAll(async () => {
     await repo?.closePool();
@@ -42,48 +53,32 @@ describe.skipIf(!url)("MySQL", async () => {
     total: 100,
   });
 
-  it("tự tạo bảng, nạp đủ sản phẩm và đọc ra giống hệt dữ liệu nạp", async () => {
-    const products = await repo.mysqlRepositories.catalog.listProducts();
-    expect(products).toEqual(catalogProducts.filter((p) => !(p.slug in oldProducts)));
+  it("tự tạo bảng, lưu sản phẩm và đọc ra giống hệt dữ liệu đã lưu", async () => {
+    expect(await repo.mysqlRepositories.catalog.listProducts()).toEqual(seedProducts);
   });
 
   it("sản phẩm đã bỏ bị ẩn khi khởi động nhưng dữ liệu còn nguyên", async () => {
     const { admin, catalog } = repo.mysqlRepositories;
-    const [slug] = Object.keys(oldProducts);
+    const slug = oldSlug;
     await admin.setProductPublished(slug, true);
     await repo.closePool(); // lần đọc sau coi như web vừa khởi động lại
     expect(await catalog.getProduct(slug)).toBeNull();
     expect(await admin.getProductForEdit(slug)).toEqual({
-      product: catalogProducts.find((p) => p.slug === slug),
+      product: oldProduct,
       published: false,
     });
   });
 
-  it("thay bài giới thiệu WordPress cũ bằng bản viết lại, giữ bài đã sửa trong quản trị", async () => {
-    const [untouched, edited] = importedProducts;
-    const conn = await mysql.createConnection({ uri: url });
-    const setOld = (description: string, p: typeof untouched) =>
-      conn.execute("UPDATE products SET description = ?, body = ? WHERE slug = ?", [description, JSON.stringify(p.body), p.slug]);
-    await setOld(untouched.description, untouched);
-    await setOld("Chủ shop tự viết", edited);
-    await conn.end();
-
-    await repo.closePool(); // lần đọc sau coi như web vừa khởi động lại
-    const { catalog } = repo.mysqlRepositories;
-    expect(await catalog.getProduct(untouched.slug)).toEqual(catalogProducts[0]);
-    expect(await catalog.getProduct(edited.slug)).toMatchObject({ description: "Chủ shop tự viết", body: edited.body });
-  });
-
   it("đặt hàng trừ tồn kho; không đủ hàng thì không lưu gì", async () => {
     const { admin, orders, catalog } = repo.mysqlRepositories;
-    const sku = catalogProducts[0].variants[0].sku;
+    const sku = seedProducts[0].variants[0].sku;
     await admin.updateVariant(sku, { price: 5_000_000, compareAtPrice: null, stock: 2, images: [] });
 
     await orders.create(order([{ sku, name: "Máy", qty: 2, unitPrice: 5_000_000 }], "NLTEST00001"));
     const after = (await catalog.listProducts()).flatMap((p) => p.variants).find((v) => v.sku === sku)!;
     expect(after.stock).toBe(0);
 
-    const other = catalogProducts[1].variants[0].sku;
+    const other = seedProducts.flatMap((p) => p.variants).find((v) => v.stock === null && v.sku !== sku)!.sku;
     await expect(
       orders.create(
         order(
@@ -112,7 +107,7 @@ describe.skipIf(!url)("MySQL", async () => {
 
   it("lưu nội dung, 3D, video; ẩn sản phẩm thì khách không thấy", async () => {
     const { admin, catalog } = repo.mysqlRepositories;
-    const slug = catalogProducts[2].slug;
+    const slug = seedProducts[2].slug;
     const content = {
       name: "Tên mới",
       shortName: "Ngắn",

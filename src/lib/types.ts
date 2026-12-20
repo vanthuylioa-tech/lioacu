@@ -77,7 +77,7 @@ export interface Product {
   variants: Variant[];
   /** Hồ sơ ngoại hình 3D (cột products.look trong MySQL) */
   look?: Look | null;
-  /** Ảnh tĩnh của mô hình 3D trong MEDIA_DIR (/media/…). Máy cũ: public/3d/<slug>.webp */
+  /** Ảnh tĩnh của mô hình 3D trong MEDIA_DIR (/media/…) */
   stillImage?: string | null;
 }
 

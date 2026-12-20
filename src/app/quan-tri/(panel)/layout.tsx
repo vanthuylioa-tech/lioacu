@@ -35,7 +35,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
       </header>
       {!db.admin.writable && (
         <p className="mx-auto mt-4 max-w-[1280px] rounded-xl bg-volt-50 px-4 py-3 text-sm text-volt-800">
-          Web chưa nối MySQL: đang đọc đơn từ thư mục .data/ và sản phẩm từ catalog.json, chỉ xem được, chưa sửa được.
+          Web chưa nối MySQL: chưa có sản phẩm, đơn đọc từ thư mục .data/, chỉ xem được, chưa sửa được.
           Thêm DATABASE_URL vào biến môi trường để bật.
         </p>
       )}

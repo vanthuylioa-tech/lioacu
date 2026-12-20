@@ -1,7 +1,7 @@
 import type { Product, Variant } from "@/lib/types";
 
 /**
- * Dữ liệu cố định cho test, lấy từ bản thiết kế. Web thật dùng src/content/catalog.json.
+ * Dữ liệu cố định cho test, lấy từ bản thiết kế. Sản phẩm thật nằm trong MySQL.
  */
 
 type ProductSeed = Pick<Product, "slug" | "name" | "shortName" | "model" | "series" | "categorySlug" | "phase" | "kva"> &

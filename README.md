@@ -15,8 +15,7 @@ npm run dev        # http://localhost:4310
 | `npm run build && npm start` | Build và chạy bản chính thức |
 | `npm test` | Test bộ lọc, giỏ hàng, số điện thoại, 301, feed |
 | `TEST_DATABASE_URL=mysql://… npx vitest run src/server/repositories` | Test MySQL (xoá sạch database đó, chỉ dùng database thử) |
-| `npm run import:wp` | Lấy lại sản phẩm, ảnh từ web WordPress cũ vào `src/content/catalog.json` |
-| `npm run media` | Dựng ảnh 3D và video giới thiệu cho sản phẩm chưa có (cần Chrome). Thêm `-- --force` để làm lại hết, `-- <slug>` để làm lại một máy, `-- --api <slug>` cho máy thêm từ nhóm Telegram (lấy qua API, cần `.env.local`) |
+| `npm run media -- <slug> …` | Dựng ảnh 3D và video giới thiệu cho vài máy (cần Chrome và `CONTENT_API_URL`, `CONTENT_API_KEY` trong `.env.local`): đọc máy qua API, tải file lên thư mục ảnh của web, đường dẫn lưu MySQL. Dựng lại thì bản cũ bị thay |
 | `npm run typecheck`, `npm run lint` | Kiểm tra kiểu và lint |
 
 ## Sửa nội dung ở đâu
@@ -25,10 +24,8 @@ npm run dev        # http://localhost:4310
 | --- | --- |
 | Số điện thoại, cửa hàng, MST, bảo hành, tài khoản ngân hàng, hạn flash sale, đánh giá Google | `src/content/site.ts` |
 | Sản phẩm, giá, tồn kho, ảnh, video, 3D, banner | Trang quản trị `/quan-tri` (cần MySQL) |
-| Dữ liệu sản phẩm ban đầu (nạp vào MySQL lần đầu) | `src/content/catalog.json`, sinh bởi `npm run import:wp` |
 | Ngoại hình mô hình 3D từng máy (màu vỏ, đồng hồ, át, tay cầm…) | cột `products.look` trong MySQL (đọc, ghi qua `GET`/`PATCH /api/content/products/<slug>`), giải thích từng trường ở `src/lib/machine/types.ts`. Web chạy không có MySQL thì mô hình 3D là máy chung chung |
-| Video giới thiệu dựng sẵn | `public/videos`, tra theo slug. Đăng video thật trong trang quản trị thì video thật được ưu tiên. Đổi tên, thông số hoặc slug trong trang quản trị thì video không tự đổi theo |
-| Bài giới thiệu sản phẩm viết lại (thay bài từ WordPress) | `src/content/product-intros.json`; đã có MySQL thì sửa ở `/quan-tri` |
+| Ảnh 3D và video giới thiệu dựng sẵn | File trong thư mục ảnh của web (`MEDIA_DIR`), đường dẫn ở cột `products.still_image` và bảng `product_videos` trong MySQL. Video thật đăng trong trang quản trị đứng trước. Đổi tên, thông số trong quản trị thì chạy lại `npm run media -- <slug>` |
 | Danh mục và đoạn tư vấn cuối trang | `src/content/categories.ts` |
 | Landing quảng cáo `/lp/<keyword>` | `src/content/landings.ts` |
 | Câu hỏi thường gặp, chính sách | `src/content/faq.ts`, `src/content/policies.ts` |
@@ -52,12 +49,10 @@ Thành công trả `{ ok: true, data }`, lỗi trả `{ ok: false, error, fieldE
 
 Mọi truy cập dữ liệu đi qua `src/server/repositories`. Có `DATABASE_URL` (hoặc `DB_HOST`…) thì dùng MySQL, không có thì dùng bản cục bộ.
 
-- **MySQL / MariaDB**: lần đầu kết nối, web tự chạy `db/schema.sql` (chỉ `CREATE TABLE IF NOT EXISTS`, không xoá gì) và nếu bảng sản phẩm trống thì nạp `catalog.json`. Đặt hàng trừ tồn kho trong transaction; hết hàng giữa chừng thì báo khách và không tạo đơn. Huỷ đơn trong quản trị thì cộng lại tồn kho.
-- **Cục bộ** (khi chưa có MySQL): sản phẩm đọc từ `catalog.json`, đơn và báo giá ghi vào `.data/*.jsonl`, tồn kho không tự trừ, trang quản trị chỉ xem.
+- **MySQL / MariaDB**: lần đầu kết nối, web tự chạy `db/schema.sql` (chỉ `CREATE TABLE IF NOT EXISTS`, không xoá gì). Sản phẩm chỉ nằm trong MySQL: thêm, sửa ở trang quản trị hoặc qua API nội dung. Mất database thì khôi phục từ bản sao lưu của Hostinger. Đặt hàng trừ tồn kho trong transaction; hết hàng giữa chừng thì báo khách và không tạo đơn. Huỷ đơn trong quản trị thì cộng lại tồn kho.
+- **Cục bộ** (khi chưa có MySQL, và lúc `next build`): không có sản phẩm, đơn và báo giá ghi vào `.data/*.jsonl`, trang quản trị chỉ xem. Muốn chạy thử trên máy có sản phẩm thì nối một MySQL có dữ liệu.
 
-Sau khi đã có MySQL, chạy lại `npm run import:wp` không ghi đè dữ liệu trong database (chỉ dùng khi database còn trống).
-
-Bài giới thiệu là ngoại lệ: khi web khởi động, bài nào trong database còn nguyên văn bản WordPress cũ thì được thay bằng bản trong `product-intros.json`. Bài đã sửa trong quản trị được giữ nguyên.
+Máy build của Hostinger không nối được MySQL, nên trang chủ, sitemap, feed và trang tính công suất đọc MySQL mỗi lần mở; trang danh mục, trang quảng cáo `/lp/…` và trang sản phẩm dựng lần đầu khi có người mở rồi giữ 10 phút (lưu trong quản trị thì làm mới ngay).
 
 ## Trang quản trị `/quan-tri`
 

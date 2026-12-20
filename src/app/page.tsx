@@ -23,7 +23,8 @@ import type { ListingItem } from "@/lib/types";
 import { getListing } from "@/server/catalog";
 import { db } from "@/server/repositories";
 
-export const revalidate = 600;
+/** Đọc MySQL mỗi lần mở: máy build không nối được MySQL nên không dựng sẵn được */
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const shortcuts: { label: string; href: string; icon: IconName; note?: string; tile?: string }[] = [

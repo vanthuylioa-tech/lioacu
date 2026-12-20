@@ -35,8 +35,8 @@ interface Props {
 const loadProduct = cache(getProduct);
 
 /**
- * Không dựng sẵn lúc build: máy build không nối được MySQL, dựng sẵn thì lấy catalog.json (cũ, không có hồ sơ 3D)
- * và giữ tới 10 phút sau mỗi lần deploy. Mỗi trang dựng lần đầu khi có người mở, đọc từ MySQL, rồi giữ theo `revalidate`.
+ * Không dựng sẵn lúc build: máy build không nối được MySQL. Mỗi trang dựng lần đầu khi có người mở,
+ * đọc từ MySQL, rồi giữ theo `revalidate`.
  */
 export function generateStaticParams() {
   return [];

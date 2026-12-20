@@ -8,18 +8,18 @@ import { ShopShell } from "@/components/layout/shop-shell";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
 import { SectionTitle } from "@/components/ui/section-title";
-import { categories, getCategory } from "@/content/categories";
+import { getCategory } from "@/content/categories";
 import { getCategoryListing } from "@/server/catalog";
 
 export const revalidate = 600;
-export const dynamicParams = false;
 
 interface Props {
   params: Promise<{ "danh-muc": string }>;
 }
 
+/** Không dựng sẵn lúc build (máy build không nối được MySQL): dựng lần đầu khi có người mở, giữ theo `revalidate` */
 export function generateStaticParams() {
-  return categories.map((c) => ({ "danh-muc": c.slug }));
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

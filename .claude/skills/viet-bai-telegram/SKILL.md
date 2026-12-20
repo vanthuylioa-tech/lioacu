@@ -45,7 +45,8 @@ curl -s -X PATCH "$CONTENT_API_URL/api/content/telegram/<id>" -H "Authorization:
 
 ## 4. Viết bài
 
-Giọng văn như 104 bài đã có (xem vài bài trong `src/content/product-intros.json`):
+Giọng văn như các bài đã có trên web (đọc trường `description` và `body` của 2–3 máy cùng dòng qua
+`GET /api/content/products/<slug>`, lấy slug trong `$CONTENT_API_URL/sitemap.xml`):
 - Câu ngắn, nói chuyện với khách thật: máy hợp nhà nào, điện yếu cỡ nào, dùng mấy điều hoà.
 - Không thổi phồng ("đỉnh cao", "hoàn hảo", "số 1"), không hứa điều shop chưa cam kết (bảo hành, miễn phí giao, 24/7).
 - Không bịa thông số. Không có trong ghi chú hay ảnh thì không viết.
@@ -85,7 +86,7 @@ Chưa có hồ sơ thì web vẽ máy chung chung theo số pha và công suất
 1. Mở lại ảnh gốc của tin (đã tải ở bước 2), ảnh chụp thẳng mặt máy là chính. Nhìn: dáng máy, màu vỏ,
    màu khung và tấm mặt, logo, chữ model, màu chữ, kiểu và số đồng hồ, kiểu át, tay cầm hai bên,
    đèn, khe gió, bánh xe, ổ cắm.
-2. Tìm 2–3 máy cũ cùng hãng, cùng dòng làm mẫu: lấy slug trong `src/content/catalog.json`, đọc hồ sơ của nó
+2. Tìm 2–3 máy cũ cùng hãng, cùng dòng làm mẫu: lấy slug trong `$CONTENT_API_URL/sitemap.xml` (link `/san-pham/<slug>`), đọc hồ sơ của nó
    (`curl -s "$CONTENT_API_URL/api/content/products/<slug>" -H "Authorization: Bearer $CONTENT_API_KEY"`, trường
    `look`), rồi viết hồ sơ cho máy mới. Ý nghĩa từng trường ở `src/lib/machine/types.ts`. Chỉ dùng giá trị đã có ở máy cũ
    (vd. `shape` half|wide|tower|triple|fans; `meters` std2x1, sq2x1, led1x1…; `breaker` one, two, three, dual2…),
@@ -127,7 +128,7 @@ Lệnh báo "Không có sản phẩm này": bước 4 chưa thêm được, quay
 ## 7. Không commit gì
 
 Bài viết, hồ sơ 3D, ảnh 3D và video của máy từ Telegram đều nằm trên web (MySQL và thư mục ảnh của Hostinger).
-Không sửa `product-media.json`, `public/3d`, `public/videos`; không commit, không đẩy git.
+Không commit, không đẩy git.
 `git status` sau khi làm xong phải sạch như trước.
 
 ## 8. Báo lại

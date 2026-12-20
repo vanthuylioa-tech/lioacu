@@ -1,13 +1,11 @@
 import "server-only";
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { catalogProducts } from "@/content/catalog";
-import { oldProducts } from "@/content/redirects";
 import type { InboxPost, StoredOrder, StoredQuote } from "@/lib/types";
 import { ReadOnlyStoreError, type InboxRepository, type Repositories } from "./types";
 
 /**
- * Bản tạm dùng khi chưa có MySQL: sản phẩm đọc từ src/content/catalog.json, đơn hàng và yêu cầu
+ * Bản tạm dùng khi chưa có MySQL (chạy thử trên máy, lúc build): không có sản phẩm, đơn hàng và yêu cầu
  * báo giá ghi nối vào .data/*.jsonl. Chỉ chạy được trên máy chủ có ổ đĩa ghi được;
  * trên Vercel/serverless, lệnh ghi sẽ báo lỗi thay vì âm thầm làm mất đơn.
  * Trang quản trị chỉ xem được, không sửa được.
@@ -95,16 +93,14 @@ const localInbox: InboxRepository = {
     }),
 };
 
-const isPublished = (slug: string) => !Object.hasOwn(oldProducts, slug);
-
 const readOnly = async () => {
   throw new ReadOnlyStoreError();
 };
 
 export const localRepositories: Repositories = {
   catalog: {
-    listProducts: async () => catalogProducts.filter((p) => isPublished(p.slug)),
-    getProduct: async (slug) => catalogProducts.find((p) => p.slug === slug && isPublished(slug)) ?? null,
+    listProducts: async () => [],
+    getProduct: async () => null,
   },
   orders: { create: (order) => appendRecord("orders.jsonl", order) },
   quotes: { create: (quote) => appendRecord("quotes.jsonl", quote) },
@@ -116,11 +112,8 @@ export const localRepositories: Repositories = {
       (await readRecords<StoredOrder>("orders.jsonl", limit)).map((o) => ({ ...o, status: "moi" as const })),
     listQuotes: async (limit = 200) =>
       (await readRecords<StoredQuote>("quotes.jsonl", limit)).map((q) => ({ ...q, status: "moi" as const })),
-    listAllProducts: async () => catalogProducts.map((product) => ({ product, published: isPublished(product.slug) })),
-    getProductForEdit: async (slug) => {
-      const product = catalogProducts.find((p) => p.slug === slug);
-      return product ? { product, published: isPublished(slug) } : null;
-    },
+    listAllProducts: async () => [],
+    getProductForEdit: async () => null,
     listMedia: async () => [],
     listBanners: async () => [],
     saveBanner: readOnly,
