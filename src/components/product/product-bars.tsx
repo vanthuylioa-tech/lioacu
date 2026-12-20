@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OpenAssistant } from "@/components/assistant/open-button";
 import { BottomBar } from "@/components/layout/bottom-bar";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
@@ -21,7 +22,7 @@ export function ProductBottomBar() {
         </span>
         <CallLink
           placement="product_bottom_bar"
-          className={`${button} btn-primary max-md:flex-[1.8]`}
+          className={`${button} btn-primary whitespace-nowrap max-md:flex-[1.8] max-md:gap-1.5 max-md:px-2!`}
         >
           <Icon name="phone" size={17} className="shrink-0" />
           Gọi đặt hàng
@@ -29,6 +30,10 @@ export function ProductBottomBar() {
         <ZaloLink placement="product_bottom_bar" className={`${button} btn-zalo max-md:flex-1`}>
           Zalo
         </ZaloLink>
+        <OpenAssistant placement="product_bottom_bar" className={`${button} min-w-11 border-[1.5px] border-line-strong bg-white text-ink`}>
+          <Icon name="robot" size={23} />
+          <span className="sr-only">Hỏi trợ lý AI</span>
+        </OpenAssistant>
         {variant.stock !== 0 && (
           <AddToCartButton
             sku={variant.sku}

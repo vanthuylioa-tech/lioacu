@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HoldButton } from "@/components/forms/hold-button";
 import { LeadForm } from "@/components/forms/lead-form";
+import { Assistant } from "@/components/assistant/assistant";
 import { ContactBar } from "@/components/layout/contact-bar";
 import { Logo } from "@/components/layout/logo";
 import { ConditionBadge } from "@/components/product/condition-badge";
@@ -216,6 +217,7 @@ export default async function LandingPage({ params }: Props) {
         </div>
       </footer>
       <ContactBar quoteHref="#bao-gia" />
+      <Assistant />
     </>
   );
 }

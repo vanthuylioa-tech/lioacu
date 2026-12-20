@@ -284,3 +284,15 @@ dialog[open]::backdrop { animation: fade-in 0.28s ease; }
     transition: none !important;
   }
 }
+
+/* Kim đồng hồ trên mặt robot trợ lý dao động rồi đứng yên (src/components/assistant/robot.tsx) */
+@keyframes robot-needle {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  76% { transform: rotate(-48deg); }
+  84% { transform: rotate(36deg); }
+  91% { transform: rotate(-14deg); }
+}
+.robot-needle { animation: robot-needle 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .robot-needle { animation: none; }
+}
