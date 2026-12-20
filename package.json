@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "media": "node --env-file-if-exists=.env.local scripts/media/run.mjs"
+    "media": "node --env-file-if-exists=.env.local scripts/media/run.mjs",
+    "anh-net": "node --env-file-if-exists=.env.local scripts/media/cover.mjs"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
