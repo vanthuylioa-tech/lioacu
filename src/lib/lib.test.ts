@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { categories } from "@/content/categories";
+import { getLanding, pickLandingItems } from "@/content/landings";
 import { oldCategories, oldProducts } from "@/content/redirects";
 import { seedProducts } from "@/test/sample-products";
 import { recommendCapacity } from "./capacity";
@@ -10,6 +11,7 @@ import { buildMerchantFeed } from "./merchant-feed";
 import { normalizePhone, toE164 } from "./phone";
 import { resolveOldUrl } from "./redirects";
 import { orderSchema } from "./schemas";
+import type { ListingItem } from "./types";
 
 const items = seedProducts.flatMap(toListing);
 
@@ -155,3 +157,24 @@ describe("Merchant feed", () => {
   });
 });
 
+
+describe("trang quảng cáo", () => {
+  const item = (sku: string, kva: number, price: number, extra: Partial<ListingItem> = {}) =>
+    ({ sku, kva, price, phase: 1, stock: null, condition: "loai-a", image: { src: "/media/x.webp", alt: "" }, ...extra }) as ListingItem;
+
+  it("1 pha cũ: mỗi mức công suất một máy rẻ nhất, bỏ máy mới và máy hết hàng", () => {
+    const landing = getLanding("on-ap-lioa-1-pha-cu")!;
+    const picked = pickLandingItems(landing, [
+      item("20", 20, 6_800_000),
+      item("10-dat", 10, 4_000_000),
+      item("10-re", 10, 3_000_000),
+      item("10-moi", 10, 2_000_000, { condition: "moi" }),
+      item("7.5-het", 7.5, 1_000_000, { stock: 0 }),
+      item("7.5", 7.5, 2_650_000),
+      item("5", 5, 1_800_000),
+      item("3pha", 5, 900_000, { phase: 3 }),
+    ]);
+    // 15kVA không có máy nên lấy máy rẻ nhất còn lại cho đủ 4
+    expect(picked.map((i) => i.sku)).toEqual(["5", "7.5", "10-re", "10-dat"]);
+  });
+});

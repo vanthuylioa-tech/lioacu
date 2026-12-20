@@ -11,6 +11,8 @@ export interface Landing {
   phase: 1 | 3;
   /** Ưu tiên máy gần mức công suất này */
   focusKva: number | null;
+  /** Mỗi mức công suất này hiện một máy rẻ nhất còn hàng, thay cho `focusKva` */
+  showcaseKva?: number[];
   usedOnly: boolean;
   capacityOptions: string[];
   ticks: string[];
@@ -39,9 +41,11 @@ export const landings: Landing[] = [
     intro: "Nhắn số điều hoà, tủ lạnh, bình nóng lạnh đang dùng, chúng tôi chọn máy vừa đủ công suất.",
     phase: 1,
     focusKva: null,
+    // Nhà dùng 1–3 điều hoà cần 5–10kVA; 15kVA cho nhà nhiều tầng
+    showcaseKva: [5, 7.5, 10, 15],
     usedOnly: true,
     capacityOptions: ["3–5kVA", "7,5–10kVA", "15–20kVA", "Chưa rõ, cần tư vấn"],
-    ticks: [...commonTicks, "Dây đồng, dải điện vào từ 50V", "Xem máy tại 3 cửa hàng Hà Nội"],
+    ticks: [...commonTicks, "Giao hàng toàn quốc", "Xem máy tại 3 cửa hàng Hà Nội"],
   },
   {
     keyword: "on-ap-lioa-10kva",
@@ -62,10 +66,15 @@ export function getLanding(keyword: string) {
 }
 
 export function pickLandingItems(landing: Landing, items: ListingItem[], limit = 4) {
+  const pool = items.filter((i) => i.phase === landing.phase && i.stock !== 0 && (!landing.usedOnly || i.condition !== "moi"));
+  if (landing.showcaseKva) {
+    const byPrice = [...pool].sort((a, b) => Number(!a.image) - Number(!b.image) || a.price - b.price);
+    const picked = landing.showcaseKva.flatMap((kva) => byPrice.find((i) => i.kva === kva) ?? []);
+    // Mức nào hết máy thì lấy máy rẻ nhất còn lại cho đủ chỗ
+    const rest = byPrice.filter((i) => !picked.includes(i));
+    return [...picked, ...rest].slice(0, limit);
+  }
   const focus = landing.focusKva;
   const distance = (i: ListingItem) => (focus ? Math.abs((i.kva ?? 0) - focus) : 0);
-  return items
-    .filter((i) => i.phase === landing.phase && i.stock !== 0 && (!landing.usedOnly || i.condition !== "moi"))
-    .sort((a, b) => distance(a) - distance(b))
-    .slice(0, limit);
+  return pool.sort((a, b) => distance(a) - distance(b)).slice(0, limit);
 }
