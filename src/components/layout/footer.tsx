@@ -38,6 +38,9 @@ export function Footer() {
               {l.label}
             </Link>
           ))}
+          <Link href="/chinh-sach/dieu-khoan" className={linkClass}>
+            Điều khoản mua hàng
+          </Link>
           <Link href="/chinh-sach/bao-mat" className={linkClass}>
             Chính sách bảo mật
           </Link>

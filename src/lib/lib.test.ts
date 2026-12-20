@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hasMarkdown, prefersMarkdown } from "./markdown-paths";
 import { categories } from "@/content/categories";
 import { getLanding, pickLandingItems } from "@/content/landings";
 import { oldCategories, oldProducts } from "@/content/redirects";
@@ -176,5 +177,26 @@ describe("trang quảng cáo", () => {
     ]);
     // 15kVA không có máy nên lấy máy rẻ nhất còn lại cho đủ 4
     expect(picked.map((i) => i.sku)).toEqual(["5", "7.5", "10-re", "10-dat"]);
+  });
+});
+
+describe("markdown-paths", () => {
+  it("chỉ chọn Markdown khi trợ lý AI ưu tiên nó hơn HTML", () => {
+    expect(prefersMarkdown("text/markdown")).toBe(true);
+    expect(prefersMarkdown("text/markdown, text/html;q=0.9")).toBe(true);
+    expect(prefersMarkdown("text/html,application/xhtml+xml,*/*;q=0.8")).toBe(false);
+    expect(prefersMarkdown("text/html, text/markdown;q=0.5")).toBe(false);
+    expect(prefersMarkdown("text/markdown;q=0")).toBe(false);
+    expect(prefersMarkdown(null)).toBe(false);
+  });
+
+  it("biết trang nào có bản Markdown", () => {
+    expect(hasMarkdown("/")).toBe(true);
+    expect(hasMarkdown("/bang-gia")).toBe(true);
+    expect(hasMarkdown("/on-ap-lioa-1-pha")).toBe(true);
+    expect(hasMarkdown("/san-pham/dri-10kva")).toBe(true);
+    expect(hasMarkdown("/chinh-sach/dieu-khoan")).toBe(true);
+    expect(hasMarkdown("/gio-hang")).toBe(false);
+    expect(hasMarkdown("/media/image/a.webp")).toBe(false);
   });
 });

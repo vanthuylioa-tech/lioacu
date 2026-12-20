@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: product.headline,
     description,
-    alternates: { canonical: `/san-pham/${product.slug}` },
+    alternates: { canonical: `/san-pham/${product.slug}`, types: { "text/markdown": `/san-pham/${product.slug}.md` } },
     openGraph: { title: product.headline, description, images: product.variants[0]?.images[0]?.src },
   };
 }

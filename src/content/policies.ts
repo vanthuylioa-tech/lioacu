@@ -50,6 +50,49 @@ export const policies: Policy[] = [
     ],
   },
   {
+    slug: "dieu-khoan",
+    title: "Điều khoản mua hàng",
+    sections: [
+      {
+        heading: "Người bán",
+        body: [
+          `Website ${new URL(site.url).host} do ${site.legalName} quản lý${site.taxCode ? `, mã số thuế ${site.taxCode}` : ""}. Liên hệ: ${site.hotline.display} hoặc ${site.hotline2.display}.`,
+        ],
+      },
+      {
+        heading: "Giá và tình trạng máy",
+        body: [
+          "Giá trên web tính bằng đồng Việt Nam (₫), áp dụng cho từng máy và tình trạng ghi trên trang sản phẩm: mới tồn kho, siêu lướt, đã qua sử dụng loại A hoặc loại B.",
+          "Máy cũ mỗi loại chỉ có số lượng ít. Giá và tồn kho có thể thay đổi; nhân viên xác nhận lại giá, tình trạng và còn hàng khi gọi chốt đơn.",
+        ],
+      },
+      {
+        heading: "Đặt hàng",
+        body: [
+          "Đơn đặt trên web, qua điện thoại hoặc Zalo chỉ được giữ sau khi nhân viên gọi xác nhận.",
+          "Bạn có thể xin ảnh, video chạy tải của đúng máy mình mua trước khi chốt.",
+        ],
+      },
+      {
+        heading: "Giao nhận và thanh toán",
+        body: [
+          `${shippingText}.`,
+          "Khi nhận máy, đối chiếu tem, số seri với ảnh đã gửi; xem đo điện áp ra rồi mới ký nhận và thanh toán.",
+        ],
+      },
+      {
+        heading: "Bảo hành, đổi trả",
+        body: ["Theo Chính sách bảo hành ghi trên web và trên phiếu giao của từng máy."],
+      },
+      {
+        heading: "Nội dung trên web",
+        body: [
+          "Ảnh, video và bài viết trên web do cửa hàng tự chụp, quay, viết. Được trích dẫn, tóm tắt kèm đường dẫn về trang gốc; không sao chép lại để bán hàng ở nơi khác.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "bao-mat",
     title: "Chính sách bảo mật",
     sections: [

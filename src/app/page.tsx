@@ -18,14 +18,18 @@ import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
 import { site } from "@/content/site";
 import { formatShortVnd } from "@/lib/format";
-import { localBusinessSchema } from "@/lib/structured-data";
+import { groupPriceList } from "@/lib/price-list";
+import { localBusinessSchema, priceListSchema } from "@/lib/structured-data";
 import type { ListingItem } from "@/lib/types";
 import { getListing } from "@/server/catalog";
 import { db } from "@/server/repositories";
 
 /** Đọc MySQL mỗi lần mở: máy build không nối được MySQL nên không dựng sẵn được */
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  description: site.description,
+  alternates: { canonical: "/", types: { "text/markdown": "/index.md" } },
+};
 
 const shortcuts: { label: string; href: string; icon: IconName; note?: string; tile?: string }[] = [
   { label: "Ổn áp 1 pha", href: "/on-ap-lioa-1-pha", icon: "onePhase" },
@@ -94,6 +98,8 @@ export default async function HomePage() {
     },
   ];
   const stats = allStats.filter((s) => s.value);
+  /** Máy rẻ nhất mỗi danh mục, kèm giá trong JSON-LD (bảng đầy đủ ở /bang-gia) */
+  const cheapest = groupPriceList(listing).map((g) => g.items.reduce((a, b) => (b.price < a.price ? b : a)));
 
   return (
     <ShopShell>
@@ -256,6 +262,9 @@ export default async function HomePage() {
                 Tính ngay
               </Link>
             </p>
+            <Link href="/bang-gia" className="btn btn-outline h-12 self-start">
+              Xem bảng giá tất cả máy →
+            </Link>
           </section>
 
           <section className="flex flex-col gap-7 rounded-[24px] border border-line bg-white p-5 md:p-8 lg:gap-10 lg:p-10">
@@ -342,6 +351,7 @@ export default async function HomePage() {
           </section>
         </div>
         <JsonLd data={localBusinessSchema()} />
+        {cheapest.length > 0 && <JsonLd data={priceListSchema(cheapest, "Giá thấp nhất mỗi danh mục", "/bang-gia")} />}
       </main>
     </ShopShell>
   );

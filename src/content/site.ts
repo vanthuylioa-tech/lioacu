@@ -38,6 +38,10 @@ export const site = {
 
   taxCode: null as string | null,
   facebookUrl: null as string | null,
+  /** Trang Google Maps (Google Business Profile) của cửa hàng */
+  googleMapsUrl: null as string | null,
+  /** Hồ sơ khác của chính shop (YouTube, TikTok, trang vàng…), đưa vào sameAs để AI nhận ra cùng một doanh nghiệp */
+  otherProfiles: [] as string[],
 
   /** Bảo hành bao nhiêu tháng */
   warrantyMonths: null as number | null,
@@ -86,6 +90,13 @@ export const site = {
     },
   ] satisfies Store[] as Store[],
 };
+
+/** Hồ sơ bên ngoài của shop: dùng cho sameAs trong JSON-LD */
+export function siteProfiles() {
+  return [site.zaloUrl, site.facebookUrl, site.googleMapsUrl, site.googleReviews?.url, ...site.otherProfiles].filter(
+    (url, i, all): url is string => Boolean(url) && all.indexOf(url) === i,
+  );
+}
 
 export function storeAddress(store: Store) {
   return `${store.street}, ${store.district}, Hà Nội`;

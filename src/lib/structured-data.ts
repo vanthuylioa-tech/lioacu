@@ -1,8 +1,8 @@
-import { site, storeAddress } from "@/content/site";
+import { site, siteProfiles, storeAddress } from "@/content/site";
 import { conditions } from "./conditions";
 import { variantHref } from "./listing";
 import { videosOf } from "./product-media";
-import type { Product } from "./types";
+import type { ListingItem, Product } from "./types";
 
 const abs = (path: string) => new URL(path, site.url).toString();
 
@@ -19,6 +19,96 @@ export function breadcrumbSchema(items: { name: string; href: string }[]) {
   };
 }
 
+const organizationId = abs("/#organization");
+const websiteId = abs("/#website");
+
+/** Doanh nghiệp và website, gắn ở mọi trang (layout) để AI và Google biết shop là ai */
+export function siteSchema() {
+  const sameAs = siteProfiles();
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: site.name,
+        legalName: site.legalName,
+        alternateName: "LIOA Cũ Hà Nội",
+        url: abs("/"),
+        logo: abs("/icon.png"),
+        image: abs("/icon.png"),
+        description: site.description,
+        telephone: site.hotline.tel,
+        ...(site.taxCode && { taxID: site.taxCode }),
+        ...(sameAs.length > 0 && { sameAs }),
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: site.stores[0].street,
+          addressLocality: site.stores[0].district,
+          addressRegion: "Hà Nội",
+          addressCountry: "VN",
+        },
+        contactPoint: [site.hotline, site.hotline2].map((line) => ({
+          "@type": "ContactPoint",
+          telephone: line.tel,
+          contactType: "sales",
+          areaServed: "VN",
+          availableLanguage: "vi",
+        })),
+        areaServed: { "@type": "Country", name: "Việt Nam" },
+        knowsAbout: ["Ổn áp LIOA", "Biến áp", "Sửa chữa ổn áp", "Thu mua ổn áp cũ"],
+        subOrganization: site.stores.map((store) => ({ "@id": abs(`/cua-hang#${store.id}`) })),
+      },
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: site.name,
+        url: abs("/"),
+        inLanguage: "vi-VN",
+        publisher: { "@id": organizationId },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${abs("/tim-kiem")}?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+}
+
+/** Danh sách máy kèm giá (Offer): trang bảng giá và trang chủ */
+export function priceListSchema(items: ListingItem[], name: string, url: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name,
+    url: abs(url),
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: item.name,
+        sku: item.sku,
+        mpn: item.model,
+        brand: { "@type": "Brand", name: item.brand },
+        url: abs(item.href),
+        ...(item.image && { image: abs(item.image.src) }),
+        offers: {
+          "@type": "Offer",
+          price: item.price,
+          priceCurrency: "VND",
+          itemCondition: conditions[item.condition].schema,
+          availability: item.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+          url: abs(item.href),
+          seller: { "@id": organizationId },
+        },
+      },
+    })),
+  };
+}
+
 export function localBusinessSchema() {
   return {
     "@context": "https://schema.org",
@@ -29,6 +119,7 @@ export function localBusinessSchema() {
       legalName: site.legalName,
       url: abs("/cua-hang"),
       telephone: site.hotline.tel,
+      parentOrganization: { "@id": organizationId },
       address: {
         "@type": "PostalAddress",
         streetAddress: store.street,
@@ -76,7 +167,7 @@ export function productSchema(product: Product) {
       priceCurrency: "VND",
       itemCondition: conditions[v.condition].schema,
       availability: v.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      seller: { "@type": "Organization", name: site.name },
+      seller: { "@id": organizationId },
     })),
   };
 }

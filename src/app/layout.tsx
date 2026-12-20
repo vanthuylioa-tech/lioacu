@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
+import { WebMcp } from "@/components/agent/web-mcp";
+import { JsonLd } from "@/components/ui/json-ld";
 import { site } from "@/content/site";
+import { siteSchema } from "@/lib/structured-data";
 import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
@@ -28,7 +31,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="vi" className={beVietnam.variable}>
       <body>
+        {/* Đầu trang để máy quét chỉ đọc phần đầu HTML vẫn thấy (không dùng <head> tự viết: Next sẽ đẩy title, meta xuống body) */}
+        <JsonLd data={siteSchema()} />
         {children}
+        <WebMcp />
         {gtmId && (
           <>
             <Script id="gtm" strategy="afterInteractive">
