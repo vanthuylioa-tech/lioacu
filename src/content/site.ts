@@ -25,6 +25,8 @@ export interface GoogleReviews {
 
 export const site = {
   name: "LIOA Cũ",
+  /** Chữ đứng cạnh logo LiOA: logo đã có chữ LiOA nên không ghi lại */
+  logoText: "Cũ",
   legalName: "Công ty TNHH Thương mại và Sản xuất Nhật Linh",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://lioacu.com").replace(/\/$/, ""),
   description:
