@@ -86,11 +86,11 @@ export const quoteSchema = z.object({
 
 // ---------- Claude thêm sản phẩm từ tin nhóm Telegram "viết bài" ----------
 
-/** Ảnh trên web: file tải lên (/media/…), ảnh trong /images/… hoặc link https */
+/** Ảnh trên web: file tải lên (/media/…) hoặc link https */
 const imageSrc = z
   .string()
   .trim()
-  .regex(/^(\/media\/|\/images\/|https:\/\/)/, "Ảnh phải là /media/…, /images/… hoặc https://");
+  .regex(/^(\/media\/|https:\/\/)/, "Ảnh phải là /media/… hoặc https://");
 const image = z.object({ src: imageSrc, alt: text(200).min(1) });
 const nullableText = (max: number) => text(max).nullish().transform((v) => v || null);
 const nullableNumber = z.number().positive().nullish().transform((v) => v ?? null);
