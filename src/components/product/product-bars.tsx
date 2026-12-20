@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { OpenAssistant } from "@/components/assistant/open-button";
 import { BottomBar } from "@/components/layout/bottom-bar";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
@@ -14,7 +13,7 @@ export function ProductBottomBar() {
   const { product, variant } = useVariant();
   const button = "btn h-11 rounded-xl px-3! text-sm md:h-12 md:text-base";
   return (
-    <BottomBar autoHide>
+    <BottomBar autoHide dockAssistant>
       <div className="flex items-center gap-2 md:gap-3">
         <span className="mr-auto hidden flex-col md:flex">
           <span className="text-xs text-body">{product.shortName}</span>
@@ -30,10 +29,6 @@ export function ProductBottomBar() {
         <ZaloLink placement="product_bottom_bar" className={`${button} btn-zalo max-md:flex-1`}>
           Zalo
         </ZaloLink>
-        <OpenAssistant placement="product_bottom_bar" className={`${button} min-w-11 border-[1.5px] border-line-strong bg-white text-ink`}>
-          <Icon name="robot" size={23} />
-          <span className="sr-only">Hỏi trợ lý AI</span>
-        </OpenAssistant>
         {variant.stock !== 0 && (
           <AddToCartButton
             sku={variant.sku}

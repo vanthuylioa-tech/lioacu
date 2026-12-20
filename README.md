@@ -72,7 +72,7 @@ File tải lên lưu trong `MEDIA_DIR` và phát qua `/media/…`. Giới hạn:
 
 ## Trợ lý tư vấn (khung chat)
 
-Nút robot "Hỏi trợ lý AI" ở góc phải (máy tính) và thanh đáy (điện thoại). Chỉ trả lời về LIOA:
+Nút robot "Hỏi trợ lý AI" nổi ở góc phải; điện thoại là robot tròn có chữ "Hỏi AI", gắn ở ô phải của thanh đáy, không ẩn khi cuộn. Chỉ trả lời về LIOA:
 
 1. Câu hay gặp, tìm máy, giá, tính công suất: web tự trả lời từ `src/content/assistant.ts` và dữ liệu máy, không tốn lượt AI.
 2. Câu lạc đề: từ chối ngay ở máy chủ, không gọi AI.

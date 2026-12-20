@@ -205,7 +205,7 @@ export default async function LandingPage({ params }: Props) {
         </div>
       </main>
 
-      <footer className="bg-coal py-6 text-[13px] leading-[22px] text-coal-100 max-lg:pb-[110px]">
+      <footer className="bg-coal py-6 text-[13px] leading-[22px] text-coal-100 max-lg:pb-24">
         <div className="container-page flex flex-wrap justify-between gap-3">
           <span>
             {site.legalName}

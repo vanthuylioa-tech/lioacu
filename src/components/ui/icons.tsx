@@ -22,15 +22,6 @@ const paths = {
   menu: <path d="M4 6h16M4 12h16M4 18h16" />,
   back: <path d="m15 18-6-6 6-6" />,
   send: <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z" />,
-  // Robot hình chiếc ổn áp: quai xách, hai đồng hồ làm mắt
-  robot: (
-    <>
-      <rect x="3" y="7" width="18" height="13" rx="2.5" />
-      <path d="M8 7V5.2C8 4.5 8.5 4 9.2 4h5.6c.7 0 1.2.5 1.2 1.2V7M6.5 20v1.5M17.5 20v1.5M9.5 17h5" />
-      <circle cx="8.3" cy="12.3" r="2.1" />
-      <circle cx="15.7" cy="12.3" r="2.1" />
-    </>
-  ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
   check: <path d="m5 12 5 5L20 7" />,
   filter: <path d="M4 6h16M7 12h10M10 18h4" />,
