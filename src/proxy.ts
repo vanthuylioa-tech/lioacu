@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { hasMarkdown, prefersMarkdown } from "@/lib/markdown-paths";
 import { resolveOldUrl } from "@/lib/redirects";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   // www.lioacu.com → lioacu.com, để Google chỉ thấy một địa chỉ

@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   // Nội dung chữ cố định (chính sách, giới thiệu…) chỉ đổi khi deploy: dùng làm lastmod trong sitemap
   env: { BUILD_TIME: new Date().toISOString() },
-  // src/middleware.ts xử lý dấu "/" cuối cùng lúc với chuyển hướng URL cũ
+  // src/proxy.ts xử lý dấu "/" cuối cùng lúc với chuyển hướng URL cũ
   skipTrailingSlashRedirect: true,
   // mysql.ts đọc file này lúc chạy; khai báo để bản build standalone (Hostinger) chép theo
   outputFileTracingIncludes: { "/**": ["./db/schema.sql"] },

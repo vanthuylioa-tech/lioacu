@@ -2,7 +2,7 @@ import { site } from "@/content/site";
 import { pageMarkdown } from "@/server/markdown";
 
 /**
- * Bản Markdown của trang. Không mở trực tiếp: middleware chuyển /index.md, /<trang>.md và
+ * Bản Markdown của trang. Không mở trực tiếp: proxy chuyển /index.md, /<trang>.md và
  * yêu cầu có Accept: text/markdown về đây.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ path?: string[] }> }) {
