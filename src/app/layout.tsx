@@ -21,7 +21,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#c9332f" };
 
-const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+// Bản build production mặc định dùng container của lioacu.com; đặt NEXT_PUBLIC_GTM_ID="" để tắt
+const gtmId = process.env.NEXT_PUBLIC_GTM_ID ?? (process.env.NODE_ENV === "production" ? "GTM-T4JJR73" : undefined);
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

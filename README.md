@@ -102,7 +102,7 @@ Tên miền lioacu.com đã chuyển sang site Node.js (19/12/2026); web WordPre
 
 ## Google Ads
 
-Đặt `NEXT_PUBLIC_GTM_ID`, rồi cấu hình GA4 và Google Ads trong GTM. Web đẩy các sự kiện sau vào `dataLayer`:
+Bản production tải container GTM-T4JJR73 (đổi bằng `NEXT_PUBLIC_GTM_ID`). Trong container có Conversion Linker, thẻ Google AW-982075291 và thẻ chuyển đổi Google Ads: `click_call` → hotline, `click_zalo` → zalo, `submit_quote` → Gửi form báo giá, `purchase` → Website sale (kèm giá trị và mã đơn). Web đẩy các sự kiện sau vào `dataLayer`:
 
 | Sự kiện | Dữ liệu kèm |
 | --- | --- |
