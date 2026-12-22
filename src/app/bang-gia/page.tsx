@@ -34,18 +34,18 @@ export default async function PriceListPage() {
         <p className="rounded-[18px] border border-line bg-white p-6 text-body">Bảng giá đang cập nhật. Gọi hotline để hỏi giá.</p>
       )}
       {groups.map(({ category, items }) => (
-        <section key={category.slug} className="flex flex-col gap-3">
-          <h2 className="text-xl font-extrabold lg:text-2xl">
+        <section key={category.slug} className="overflow-hidden rounded-[18px] border border-line bg-white shadow-card">
+          <h2 className="px-4 py-3.5 text-xl font-extrabold lg:text-2xl">
             <Link href={`/${category.slug}`} className="no-underline hover:underline">
               {category.name}
             </Link>
           </h2>
-          <div className="overflow-x-auto rounded-[18px] border border-line bg-white">
-            <table className="w-full min-w-[560px] text-left text-[14px] leading-5 lg:text-[15px]">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[14px] leading-5 lg:text-[15px]">
               <thead className="bg-mist text-[13px] text-body">
                 <tr>
                   <th className="px-4 py-2.5 font-semibold">Máy</th>
-                  <th className="px-4 py-2.5 font-semibold">Tình trạng</th>
+                  <th className="px-4 py-2.5 font-semibold max-md:hidden">Tình trạng</th>
                   <th className="px-4 py-2.5 text-right font-semibold">Giá</th>
                 </tr>
               </thead>
@@ -56,8 +56,9 @@ export default async function PriceListPage() {
                       <Link href={item.href} className="font-semibold text-ink">
                         {item.name}
                       </Link>
+                      <span className="block text-[13px] text-body md:hidden">{conditions[item.condition].short}</span>
                     </td>
-                    <td className="px-4 py-2.5 whitespace-nowrap text-body">{conditions[item.condition].short}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap text-body max-md:hidden">{conditions[item.condition].short}</td>
                     <td className="px-4 py-2.5 text-right font-extrabold whitespace-nowrap text-action tabular-nums">
                       {formatVnd(item.price)}
                     </td>

@@ -12,6 +12,8 @@ export interface Store {
   shortAddress: string;
   street: string;
   district: string;
+  /** Link hồ sơ cửa hàng trên Google Maps; chưa có thì web tìm theo địa chỉ */
+  mapUrl?: string;
 }
 
 export interface GoogleReviews {
@@ -36,8 +38,8 @@ export const site = {
   hotline2: { display: "0943 330 240", tel: "+84943330240" },
   zaloUrl: "https://zalo.me/0988230699",
 
-  taxCode: null as string | null,
-  facebookUrl: null as string | null,
+  taxCode: "0106750669" as string | null,
+  facebookUrl: "https://www.facebook.com/lioanhatlinh332" as string | null,
   /** Trang Google Maps (Google Business Profile) của cửa hàng */
   googleMapsUrl: null as string | null,
   /** Hồ sơ khác của chính shop (YouTube, TikTok, trang vàng…), đưa vào sameAs để AI nhận ra cùng một doanh nghiệp */
@@ -87,6 +89,7 @@ export const site = {
       shortAddress: "B1.1 LK05-03, KĐT Thanh Hà",
       street: "B1.1 LK05-03, KĐT Thanh Hà",
       district: "Hà Đông",
+      mapUrl: "https://www.google.com/maps?cid=8131222100312760700",
     },
   ] satisfies Store[] as Store[],
 };
@@ -103,7 +106,7 @@ export function storeAddress(store: Store) {
 }
 
 export function storeDirectionsUrl(store: Store) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeAddress(store))}`;
+  return store.mapUrl ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeAddress(store))}`;
 }
 
 export const warrantyText = site.warrantyMonths

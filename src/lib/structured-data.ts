@@ -1,4 +1,4 @@
-import { site, siteProfiles, storeAddress } from "@/content/site";
+import { site, siteProfiles, storeDirectionsUrl } from "@/content/site";
 import { conditions } from "./conditions";
 import { variantHref } from "./listing";
 import { videosOf } from "./product-media";
@@ -127,7 +127,7 @@ export function localBusinessSchema() {
         addressRegion: "Hà Nội",
         addressCountry: "VN",
       },
-      hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(storeAddress(store))}`,
+      hasMap: storeDirectionsUrl(store),
     })),
   };
 }
