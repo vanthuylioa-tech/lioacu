@@ -1,4 +1,4 @@
-import { site, storeAddress } from "./site";
+import { shippingText, site, storeAddress } from "./site";
 
 /** Trang Giới thiệu (/gioi-thieu): chỉ ghi điều shop đã xác nhận, cùng nội dung với bản Markdown cho AI */
 export const about = {
@@ -16,7 +16,7 @@ export const about = {
       heading: "Cách chúng tôi làm",
       body: [
         "Máy cũ được đối chiếu tem, số seri; vệ sinh, thay chổi than và linh kiện mòn; rồi cắm tải chạy thử trước khi giao. Bạn có thể xin video chạy tải của đúng máy mình mua qua Zalo.",
-        "Giao hàng toàn quốc, báo phí trước khi giao. Nhận sửa ổn áp và thu mua, đổi máy cũ.",
+        `${shippingText}. Nhận sửa ổn áp và thu mua, đổi máy cũ.`,
       ],
     },
     {

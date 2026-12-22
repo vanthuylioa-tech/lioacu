@@ -46,11 +46,13 @@ export const site = {
   otherProfiles: [] as string[],
 
   /** Bảo hành bao nhiêu tháng */
-  warrantyMonths: null as number | null,
+  warrantyMonths: 36 as number | null,
   /** Đổi máy trong bao nhiêu ngày nếu lỗi kỹ thuật */
   exchangeDays: null as number | null,
-  /** Ví dụ: "miễn phí" hoặc "200.000₫" */
-  innerCityShipping: null as string | null,
+  /** false thì web ghi "báo phí trước khi giao" */
+  freeShipping: true as boolean,
+  /** false: mọi chỗ hiện giá có ghi chú chưa gồm thuế VAT */
+  priceIncludesVat: false as boolean,
   /** Giao máy 3 pha trong bao nhiêu ngày */
   threePhaseLeadDays: null as number | null,
   /** Tổng số máy đã giao, ví dụ "12.000+" */
@@ -113,6 +115,6 @@ export const warrantyText = site.warrantyMonths
   ? `Bảo hành ${site.warrantyMonths} tháng tại cửa hàng`
   : "Bảo hành tại cửa hàng";
 
-export const shippingText = site.innerCityShipping
-  ? `Giao & lắp đặt nội thành Hà Nội: ${site.innerCityShipping}`
-  : "Giao hàng toàn quốc, báo phí trước khi giao";
+export const shippingText = site.freeShipping ? "Miễn phí giao hàng" : "Giao hàng toàn quốc, báo phí trước khi giao";
+
+export const vatText = site.priceIncludesVat ? "Giá đã bao gồm thuế VAT" : "Giá chưa bao gồm thuế VAT";

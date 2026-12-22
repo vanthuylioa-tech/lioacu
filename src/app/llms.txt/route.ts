@@ -1,6 +1,6 @@
 import { categories } from "@/content/categories";
 import { policies } from "@/content/policies";
-import { site, storeAddress } from "@/content/site";
+import { shippingText, site, storeAddress, vatText, warrantyText } from "@/content/site";
 
 /** llms.txt (llmstxt.org): tóm tắt web cho trợ lý AI, trỏ tới bản Markdown của từng trang */
 export function GET() {
@@ -8,7 +8,7 @@ export function GET() {
   const body = [
     `# ${site.name}`,
     "",
-    `> ${site.description} Do ${site.legalName} vận hành; giá tính bằng đồng Việt Nam.`,
+    `> ${site.description} Do ${site.legalName} vận hành; giá tính bằng đồng Việt Nam. ${vatText}. ${shippingText}. ${warrantyText}.`,
     "",
     `Hotline ${site.hotline.display} (${site.hotline.tel}), ${site.hotline2.display}. Zalo: ${site.zaloUrl}.`,
     ...site.stores.map((s) => `Cửa hàng ${s.name}: ${storeAddress(s)}.`),

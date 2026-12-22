@@ -3,7 +3,7 @@ import { about } from "@/content/about";
 import { categories, getCategory } from "@/content/categories";
 import { homeFaq } from "@/content/faq";
 import { policies } from "@/content/policies";
-import { site, storeAddress } from "@/content/site";
+import { shippingText, site, storeAddress, vatText, warrantyText } from "@/content/site";
 import { conditions } from "@/lib/conditions";
 import { formatInputRange, formatKva, formatVnd } from "@/lib/format";
 import { groupPriceList } from "@/lib/price-list";
@@ -55,7 +55,7 @@ async function home() {
   return [
     `# ${site.name}: ổn áp LIOA chính hãng, giá thanh lý`,
     `> ${site.description}`,
-    `Do ${site.legalName} vận hành. Giá tính bằng đồng Việt Nam (VND).`,
+    `Do ${site.legalName} vận hành. Giá tính bằng đồng Việt Nam (VND). ${vatText}. ${shippingText}. ${warrantyText}.`,
     "## Liên hệ",
     contact(),
     "## Danh mục và giá thấp nhất",
@@ -88,7 +88,7 @@ async function priceList() {
   const groups = groupPriceList(await getListing());
   return [
     "# Bảng giá ổn áp LIOA Cũ",
-    "> Giá từng máy đang có hàng, tính bằng đồng Việt Nam. Máy cũ mỗi loại số lượng ít; giá và tình trạng được xác nhận lại khi chốt đơn.",
+    `> Giá từng máy đang có hàng, tính bằng đồng Việt Nam. ${vatText}. Máy cũ mỗi loại số lượng ít; giá và tình trạng được xác nhận lại khi chốt đơn.`,
     ...groups.map(({ category, items }) => `## ${category.name}\n\n${priceTable(items)}`),
     "## Liên hệ",
     contact(),

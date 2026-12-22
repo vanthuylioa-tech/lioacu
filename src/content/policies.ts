@@ -1,4 +1,4 @@
-import { shippingText, site, warrantyText } from "./site";
+import { shippingText, site, vatText, warrantyText } from "./site";
 
 /** Nội dung khung, cần chủ cửa hàng đọc lại trước khi chạy chính thức. */
 export interface Policy {
@@ -62,7 +62,7 @@ export const policies: Policy[] = [
       {
         heading: "Giá và tình trạng máy",
         body: [
-          "Giá trên web tính bằng đồng Việt Nam (₫), áp dụng cho từng máy và tình trạng ghi trên trang sản phẩm: mới tồn kho, siêu lướt, đã qua sử dụng loại A hoặc loại B.",
+          `Giá trên web tính bằng đồng Việt Nam (₫), áp dụng cho từng máy và tình trạng ghi trên trang sản phẩm: mới tồn kho, siêu lướt, đã qua sử dụng loại A hoặc loại B. ${vatText}.`,
           "Máy cũ mỗi loại chỉ có số lượng ít. Giá và tồn kho có thể thay đổi; nhân viên xác nhận lại giá, tình trạng và còn hàng khi gọi chốt đơn.",
         ],
       },

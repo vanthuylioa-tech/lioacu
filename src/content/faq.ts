@@ -1,4 +1,4 @@
-import { site } from "./site";
+import { site, vatText } from "./site";
 
 export interface Faq {
   question: string;
@@ -8,8 +8,8 @@ export interface Faq {
 const warranty = site.warrantyMonths
   ? `Máy được bảo hành ${site.warrantyMonths} tháng tại cửa hàng.`
   : "Thời hạn bảo hành ghi rõ trên phiếu giao của từng máy và được báo trước khi bạn đặt.";
-const shipping = site.innerCityShipping
-  ? `Có, giao toàn quốc. Nội thành Hà Nội: ${site.innerCityShipping}. Các tỉnh khác báo phí trước khi giao.`
+const shipping = site.freeShipping
+  ? "Có, giao hàng toàn quốc và miễn phí giao hàng."
   : "Có, giao hàng toàn quốc. Phí giao tuỳ địa chỉ và cân nặng máy; nhân viên báo phí trước khi giao.";
 
 export const homeFaq: Faq[] = [
@@ -20,6 +20,10 @@ export const homeFaq: Faq[] = [
   },
   { question: "Máy cũ có được bảo hành không?", answer: warranty },
   { question: "Có giao hàng đi tỉnh không?", answer: shipping },
+  {
+    question: "Giá trên web đã gồm thuế VAT chưa?",
+    answer: `${vatText}. Cần hoá đơn, bạn chọn xuất hoá đơn khi đặt hàng rồi điền tên công ty và mã số thuế.`,
+  },
   {
     question: "Có thu mua hoặc đổi máy cũ không?",
     answer:

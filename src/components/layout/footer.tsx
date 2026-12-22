@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { categories } from "@/content/categories";
 import { supportLinks } from "@/content/navigation";
-import { site, storeAddress } from "@/content/site";
+import { site, storeAddress, vatText } from "@/content/site";
 import { LogoMark } from "./logo";
 
 export function Footer() {
@@ -58,7 +58,7 @@ export function Footer() {
       <div className="border-t border-white/12">
         <div className="container-page flex flex-wrap justify-between gap-3 py-4 text-[13px] text-coal-300">
           <span>
-            © {new Date().getFullYear()} {site.name} · {new URL(site.url).host}
+            © {new Date().getFullYear()} {site.name} · {new URL(site.url).host} · {vatText}
           </span>
           <span className="flex gap-5">
             {site.facebookUrl && (
