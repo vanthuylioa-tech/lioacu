@@ -108,6 +108,16 @@ describe("trả lời không tốn lượt AI", () => {
     }
     expect(fetch).not.toHaveBeenCalled();
   });
+  it("không có đúng cỡ, chưa nói số pha thì gợi ý máy 1 pha lớn hơn", async () => {
+    const base = seedProducts.find((p) => p.phase === 1 && p.kva)!;
+    vi.spyOn(db.catalog, "listProducts").mockResolvedValue([
+      { ...base, slug: "ba-pha", phase: 3, kva: 6, categorySlug: "on-ap-3-pha-kho" },
+      { ...base, slug: "mot-pha", phase: 1, kva: 7.5 },
+    ]);
+    const reply = await ask("giá máy 5kva");
+    expect(reply.items.length).toBeGreaterThan(0);
+    expect(reply.items.every((i) => i.phase === 1 && i.kva === 7.5)).toBe(true);
+  });
   it("tính công suất từ danh sách thiết bị", async () => {
     const reply = await ask("nhà 2 điều hoà 12000, 1 tủ lạnh dùng máy nào");
     expect(reply.text).toContain("2 điều hoà 12.000 BTU, 1 tủ lạnh");

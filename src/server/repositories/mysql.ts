@@ -463,10 +463,15 @@ export const mysqlRepositories: Repositories = {
     updateVariant: async (sku, u) => {
       const db = await ready();
       const [res] = await db.execute<ResultSetHeader>(
-        "UPDATE product_variants SET price = ?, compare_at_price = ?, stock = ?, images = ? WHERE sku = ?",
-        [u.price, u.compareAtPrice, u.stock, json(u.images), sku],
+        `UPDATE product_variants SET price = ?, compare_at_price = ?, images = ?${u.stock ? ", stock = ?" : ""}
+         WHERE sku = ?${u.stock ? " AND stock <=> ?" : ""}`,
+        [u.price, u.compareAtPrice, json(u.images), ...(u.stock ? [u.stock.to, sku, u.stock.from] : [sku])],
       );
-      if (res.affectedRows === 0) throw new Error(`Không có mã ${sku}`);
+      if (res.affectedRows === 0) {
+        const [rows] = await db.execute<RowDataPacket[]>("SELECT stock FROM product_variants WHERE sku = ?", [sku]);
+        if (!rows[0]) throw new Error(`Không có mã ${sku}`);
+        throw new Error(`Chưa lưu: tồn kho ${sku} vừa đổi thành ${rows[0].stock ?? "trống"}. Tải lại trang rồi sửa lại.`);
+      }
       // Đổi giá, tồn kho là trang sản phẩm đổi: cập nhật lastmod trong sitemap
       if (res.changedRows > 0) {
         await db.execute(

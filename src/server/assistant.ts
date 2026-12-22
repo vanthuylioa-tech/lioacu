@@ -158,9 +158,13 @@ function machineReply(all: ListingItem[], needs: Needs): ChatReply {
   }
   if (relaxed.kva) {
     const wanted = relaxed.kva;
-    const bigger = filterMachines(all, { ...relaxed, kva: undefined })
-      .filter((i) => i.kva! > wanted)
-      .sort((a, b) => a.kva! - b.kva!);
+    const larger = (phase?: Needs["phase"]) =>
+      filterMachines(all, { ...relaxed, phase, kva: undefined })
+        .filter((i) => i.kva! > wanted)
+        .sort((a, b) => a.kva! - b.kva!);
+    // Chưa nói số pha mà hỏi máy nhỏ thì phần lớn là điện nhà 1 pha, đừng gợi ý máy 3 pha
+    if (!relaxed.phase && wanted <= 30 && larger(1).length > 0) relaxed.phase = 1;
+    const bigger = larger(relaxed.phase);
     const next = bigger.filter((i) => i.kva === bigger[0].kva);
     if (next.length > 0) {
       const used = { ...relaxed, kva: next[0].kva! };
