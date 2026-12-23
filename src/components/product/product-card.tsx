@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CallLink } from "@/components/ui/contact-links";
 import { Icon } from "@/components/ui/icons";
-import { discountPercent } from "@/lib/format";
+import { discountPercent, formatShortVnd, savingPercent } from "@/lib/format";
 import type { ListingItem } from "@/lib/types";
 import { AddToCartButton } from "./add-to-cart-button";
 import { ConditionBadge } from "./condition-badge";
@@ -17,15 +17,19 @@ export function ProductCard({
   item,
   layout = "catalog",
   showStockBar = false,
+  newPrice,
   className = "",
 }: {
   item: ListingItem;
   /** catalog: ảnh 4:3, có nút thêm giỏ · featured: ảnh vuông · compact: thẻ nhỏ không có nút */
   layout?: "catalog" | "featured" | "compact";
   showStockBar?: boolean;
+  /** Giá máy mới cùng cỡ, để ghi máy cũ này rẻ hơn bao nhiêu */
+  newPrice?: number;
   className?: string;
 }) {
   const discount = discountPercent(item.price, item.compareAtPrice);
+  const saving = savingPercent(item.price, newPrice);
   const soldOut = item.stock === 0;
   const tags = layout === "catalog" && item.stock ? [...item.highlights, `Còn ${item.stock}`] : item.highlights;
 
@@ -65,6 +69,12 @@ export function ProductCard({
         )}
         <div className="mt-auto pt-1">
           <Price price={item.price} compareAt={item.compareAtPrice} />
+          {newPrice && saving > 0 && (
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs lg:text-[13px]">
+              <span className="rounded-md bg-action px-1.5 py-0.5 text-[11px] font-bold text-white lg:px-2 lg:text-[13px]">Rẻ hơn máy mới {saving}%</span>
+              <span className="text-body">Máy mới khoảng {formatShortVnd(newPrice)}</span>
+            </div>
+          )}
         </div>
         {showStockBar && !!item.stock && item.stock <= 5 && (
           <div className="flex flex-col gap-1">

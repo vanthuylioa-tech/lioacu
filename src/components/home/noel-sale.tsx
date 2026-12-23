@@ -87,7 +87,7 @@ export function NoelSale({ items, children }: { items: ListingItem[]; children?:
 
         <div className="grid grid-cols-2 gap-2.5 text-ink md:gap-4 lg:grid-cols-4">
           {items.map((item) => (
-            <ProductCard key={item.sku} item={item} layout="featured" showStockBar />
+            <ProductCard key={item.sku} item={item} layout="featured" showStockBar newPrice={noel.newPrices[item.sku]} />
           ))}
           {children}
         </div>
@@ -105,7 +105,10 @@ export function NoelSale({ items, children }: { items: ListingItem[]; children?:
             Nhắn Zalo giữ máy
           </ZaloLink>
         </div>
-        {!site.priceIncludesVat && <p className="px-1 text-xs text-white/80">Giá chưa gồm thuế VAT.</p>}
+        <p className="px-1 text-xs leading-5 text-white/80">
+          {!site.priceIncludesVat && "Giá chưa gồm thuế VAT. "}
+          Giá máy mới là giá bán lẻ tham khảo cùng dòng, cùng công suất, chưa VAT, tháng 12/2026.
+        </p>
       </div>
     </section>
   );

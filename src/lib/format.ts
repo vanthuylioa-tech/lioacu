@@ -20,6 +20,12 @@ export function discountPercent(price: number, compareAt: number | null) {
   return Math.round((1 - price / compareAt) * 100);
 }
 
+/** % rẻ hơn máy mới, làm tròn xuống để không nói quá. Không rẻ hơn thì là 0. */
+export function savingPercent(price: number, newPrice: number | undefined) {
+  if (!newPrice || newPrice <= price) return 0;
+  return Math.floor((1 - price / newPrice) * 100);
+}
+
 export function formatInputRange(min: number | null, max: number | null) {
   return min && max ? `${min}–${max}V` : null;
 }

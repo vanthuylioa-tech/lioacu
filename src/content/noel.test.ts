@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ListingItem } from "@/lib/types";
+import { savingPercent } from "@/lib/format";
 import { noel, pickNoelItems } from "./noel";
 
 const item = (sku: string, stock: number | null = null) => ({ sku, stock }) as ListingItem;
@@ -15,6 +16,16 @@ describe("pickNoelItems", () => {
   it("bỏ máy hết hàng hoặc đã ẩn", () => {
     const listing = [item(noel.skus[0], 0), item(noel.skus[1], 2)];
     expect(pickNoelItems(listing, before).map((i) => i.sku)).toEqual([noel.skus[1]]);
+  });
+
+  it("giá máy mới chỉ khai cho máy có trong khu", () => {
+    expect(noel.skus).toEqual(expect.arrayContaining(Object.keys(noel.newPrices)));
+  });
+
+  it("phần trăm rẻ hơn máy mới làm tròn xuống, không rẻ hơn thì là 0", () => {
+    expect(savingPercent(1_800_000, 3_500_000)).toBe(48);
+    expect(savingPercent(3_500_000, 3_500_000)).toBe(0);
+    expect(savingPercent(1_800_000, undefined)).toBe(0);
   });
 
   it("hết hạn thì ẩn cả khu", () => {
