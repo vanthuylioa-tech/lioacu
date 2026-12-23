@@ -8,6 +8,7 @@ import { IconArt } from "@/components/layout/page-hero";
 import { FactoryArt, HouseArt, ShopArt } from "@/components/home/need-art";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { FlashSale } from "@/components/home/flash-sale";
+import { NoelSale } from "@/components/home/noel-sale";
 import { ShopShell } from "@/components/layout/shop-shell";
 import { CallLink, ZaloLink } from "@/components/ui/contact-links";
 import { FaqList } from "@/components/ui/faq-list";
@@ -16,6 +17,7 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { SectionTitle } from "@/components/ui/section-title";
 import { StoreCards } from "@/components/ui/store-cards";
 import { homeFaq } from "@/content/faq";
+import { pickNoelItems } from "@/content/noel";
 import { site } from "@/content/site";
 import { formatShortVnd } from "@/lib/format";
 import { groupPriceList } from "@/lib/price-list";
@@ -210,6 +212,8 @@ export default async function HomePage() {
               </Link>
             ))}
           </nav>
+
+          <NoelSale items={pickNoelItems(available)} />
 
           <Finder items={available.map(({ phase, kva }) => ({ phase, kva }))} />
 
