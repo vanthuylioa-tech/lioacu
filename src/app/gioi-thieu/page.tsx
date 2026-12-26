@@ -6,7 +6,7 @@ import { TextSections } from "@/components/layout/text-sections";
 import { about } from "@/content/about";
 
 export const metadata: Metadata = {
-  title: about.title,
+  title: { absolute: about.title },
   description: about.intro,
   alternates: { canonical: "/gioi-thieu", types: { "text/markdown": "/gioi-thieu.md" } },
 };

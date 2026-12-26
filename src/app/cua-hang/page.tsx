@@ -8,7 +8,7 @@ import { site, storeAddress, storeDirectionsUrl } from "@/content/site";
 import { localBusinessSchema } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
-  title: "Cửa hàng & liên hệ",
+  title: "Cửa hàng bán ổn áp LIOA cũ ở Hà Nội",
   description: "3 cửa hàng LIOA Cũ tại Hà Nội: Hà Đông, 1031 Giải Phóng, KĐT Thanh Hà. Mở cửa tất cả các ngày.",
   alternates: { canonical: "/cua-hang", types: { "text/markdown": "/cua-hang.md" } },
 };

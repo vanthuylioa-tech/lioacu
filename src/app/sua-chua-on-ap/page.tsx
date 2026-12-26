@@ -11,7 +11,7 @@ import { StoreCards } from "@/components/ui/store-cards";
 import { repairFaq } from "@/content/faq";
 
 export const metadata: Metadata = {
-  title: "Sửa chữa ổn áp LIOA 1 pha, 3 pha",
+  title: "Sửa ổn áp LIOA, Standa tại Hà Nội",
   description:
     "Sửa ổn áp LIOA, Standa 1 pha và 3 pha tại Hà Nội. Gửi ảnh, video lỗi qua Zalo để được báo giá trước khi sửa.",
   alternates: { canonical: "/sua-chua-on-ap" },

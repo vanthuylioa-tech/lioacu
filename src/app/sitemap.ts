@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { categories } from "@/content/categories";
 import { policies } from "@/content/policies";
 import { site } from "@/content/site";
+import { capacityGroups, isIndexable } from "@/lib/seo";
 import { getCategoryListing } from "@/server/catalog";
 import { db } from "@/server/repositories";
 
@@ -16,14 +17,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const built = process.env.BUILD_TIME;
   /** Trang có danh sách máy đổi khi máy bất kỳ đổi */
   const catalogChanged = latest(built, ...products.map((p) => p.updatedAt));
-  const filled = await Promise.all(categories.map(async (c) => ((await getCategoryListing(c.slug)).length > 0 ? c : null)));
+  const listings = await Promise.all(categories.map(async (c) => ({ c, items: await getCategoryListing(c.slug) })));
+  const filled = listings.filter(({ items }) => items.length > 0);
   const entries: [string, string][] = [
     ["", catalogChanged],
     ["/bang-gia", catalogChanged],
-    ...filled.flatMap((c): [string, string][] => {
-      if (!c) return [];
+    ...filled.flatMap(({ c, items }): [string, string][] => {
       const inCategory = products.filter((p) => c.clearanceOnly || p.categorySlug === c.slug);
-      return [[`/${c.slug}`, latest(built, ...inCategory.map((p) => p.updatedAt))]];
+      const changed = latest(built, ...inCategory.map((p) => p.updatedAt));
+      return [`/${c.slug}`, ...capacityGroups(c, items).filter(isIndexable).map((g) => g.href)].map((path) => [path, changed]);
     }),
     ...products.map((p): [string, string] => [`/san-pham/${p.slug}`, latest(p.updatedAt ?? built)]),
     ...["/gioi-thieu", "/cua-hang", "/chon-cong-suat", "/sua-chua-on-ap", "/thu-mua-may-cu", "/bao-gia"].map(

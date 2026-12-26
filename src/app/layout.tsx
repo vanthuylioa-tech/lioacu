@@ -17,7 +17,7 @@ const beVietnam = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Ổn áp LIOA chính hãng, giá thanh lý | LIOA Cũ", template: "%s | LIOA Cũ" },
+  title: { default: "Ổn áp LIOA cũ, thanh lý tại Hà Nội | LIOA Cũ", template: "%s | LIOA Cũ" },
   description: site.description,
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
 };

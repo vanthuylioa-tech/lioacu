@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { DEVICE_SIZES, SMALL_SIZES } from "./src/lib/image-sizes";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -11,17 +12,18 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   // mysql.ts đọc file này lúc chạy; khai báo để bản build standalone (Hostinger) chép theo
   outputFileTracingIncludes: { "/**": ["./db/schema.sql"] },
+  // Ba web chung 1,5GB RAM trên Hostinger: trang đã dựng đọc từ ổ đĩa, không giữ bản sao trong RAM
+  cacheMaxMemorySize: 0,
   experimental: {
+    // Chỉ nạp mã của trang khi có người mở, để máy chủ khởi động nhẹ
+    preloadEntriesOnStart: false,
     // Máy build Hostinger chặn kết nối 127.0.0.1, nên Turbopack không chạy PostCSS trong tiến trình con
     // được (ECONNREFUSED); chạy trong worker thread thì không cần mở cổng. Node 24.13.1 trở lên
     // Next tự quay về tiến trình con.
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
-  images: {
-    formats: ["image/avif", "image/webp"],
-    // Thêm tên miền kho ảnh (S3, Cloudinary…) vào đây nếu ảnh không nằm trong /public
-    remotePatterns: [{ protocol: "https", hostname: "i.ytimg.com" }],
-  },
+  // Ảnh do /media/…?w= tự nén và giữ trên ổ đĩa (src/server/image-variants.ts)
+  images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts", deviceSizes: DEVICE_SIZES, imageSizes: SMALL_SIZES },
   async rewrites() {
     return [
       { source: "/.well-known/mcp/server-card.json", destination: "/mcp/server-card" },

@@ -5,7 +5,7 @@ import { SimplePage } from "@/components/layout/simple-page";
 import { ZaloLink } from "@/components/ui/contact-links";
 
 export const metadata: Metadata = {
-  title: "Thu mua ổn áp, biến áp cũ",
+  title: "Thu mua ổn áp LIOA, Standa cũ tại Hà Nội",
   description: "Thu mua ổn áp LIOA, Standa cũ tại Hà Nội. Gửi ảnh máy qua Zalo để nhận báo giá.",
   alternates: { canonical: "/thu-mua-may-cu" },
 };
