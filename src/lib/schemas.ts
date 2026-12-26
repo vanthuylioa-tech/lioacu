@@ -244,8 +244,12 @@ export const productMediaSchema = z
           .max(30),
       )
       .optional(),
+    variantPrices: z
+      .record(z.string().trim().min(1).max(64), z.number().int("Giá phải là số nguyên").positive("Giá phải lớn hơn 0"))
+      .refine((prices) => Object.keys(prices).length > 0, "Chưa có giá nào")
+      .optional(),
   })
   .refine(
-    (v) => v.look !== undefined || v.stillImage !== undefined || v.introVideo || v.variantImages,
+    (v) => v.look !== undefined || v.stillImage !== undefined || v.introVideo || v.variantImages || v.variantPrices,
     "Không có gì để lưu",
   );
